@@ -313,3 +313,13 @@ def api_telemetry():
         return data
 
     return {"ok": False, "error": "Feed unreachable", "details": errs}
+
+from fastapi import Request as _Req, Response as _Res
+
+@app.middleware("http")
+async def disable_browser_cache(request: _Req, call_next):
+    response = await call_next(request)
+    if request.url.path in ("/", "/index.html", "/live_updater.js", "/fomc"):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+    return response
