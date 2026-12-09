@@ -22,6 +22,18 @@
   function fmtUSD(n) { return "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function fmtCompact(n) { return (!n || n <= 0) ? null : n >= 1e9 ? "~$" + (n / 1e9).toFixed(2) + "B" : n >= 1e6 ? "~$" + (n / 1e6).toFixed(1) + "M" : fmtUSD(n); }
   function setChg(el, c) { if (!el) return; el.textContent = (c >= 0 ? "+" : "") + c.toFixed(2) + "% 24H Live"; el.classList.remove("text-green", "text-red"); el.classList.add(c >= 0 ? "text-green" : "text-red"); }
+
+  function updateClock() {
+    const now = new Date();
+    const est = now.toLocaleString("en-US", { timeZone: "America/New_York", weekday: "long", month: "long", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    const utc = now.toLocaleString("en-US", { timeZone: "UTC", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+    const ok = navigator.onLine && lastPriceSuccessMs > 0 && ((Date.now() - lastPriceSuccessMs) / 1000) <= 35;
+    const clk = document.getElementById("ew-live-clock");
+    if (clk) clk.textContent = est + " EST (" + utc + " UTC) • Morpho JitoSOL-USDC Protocol • " + (ok ? "LIVE" : "OFFLINE");
+    if (!navigator.onLine) { markPricesOffline("PRICES OFFLINE • BROWSER DISCONNECTED"); markCatOffline("CATALYSTS OFFLINE"); return; }
+    if (lastPriceSuccessMs > 0) { const a = Math.floor((Date.now() - lastPriceSuccessMs) / 1000); a <= 35 ? setPill("ew-live-status-pill", "ew-live-dot", "ew-live-label", true, "LIVE PRICES (" + lastPriceSource + ") • Updated " + a + "s ago") : markPricesOffline("PRICES OFFLINE / STALE (" + a + "s)"); }
+    if (lastCatSuccessMs > 0) { const ca = Math.floor((Date.now() - lastCatSuccessMs) / 1000); ca <= 90 ? setPill("sec2-live-pill", "sec2-live-dot", "sec2-live-label", true, "LIVE FEEDS (" + lastCatSource + ") • " + ca + "s ago") : markCatOffline("CATALYSTS STALE (" + ca + "s)"); }
+  }
   function markPricesOffline(msg) {
     setPill("ew-live-status-pill", "ew-live-dot", "ew-live-label", false, msg || "PRICES OFFLINE • NO LIVE FEED");
     document.querySelectorAll(".big-price").forEach(function (el) { el.textContent = "OFFLINE"; el.style.color = "#ef4444"; });
@@ -42,18 +54,6 @@
     if (wm) wm.textContent = "OFFLINE";
   }
 
-  function updateClock() {
-    const now = new Date();
-    const est = now.toLocaleString("en-US", { timeZone: "America/New_York", weekday: "long", month: "long", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    const utc = now.toLocaleString("en-US", { timeZone: "UTC", hour: "2-digit", minute: "2-digit", hour12: false });
-    const ok = navigator.onLine && lastPriceSuccessMs > 0 && ((Date.now() - lastPriceSuccessMs) / 1000) <= 35;
-    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    let n;
-    while ((n = w.nextNode())) { if (n.nodeValue && n.nodeValue.includes("Morpho JitoSOL-USDC Protocol")) { n.nodeValue = est + " EST (" + utc + " UTC) • Morpho JitoSOL-USDC Protocol • " + (ok ? "LIVE" : "OFFLINE"); break; } }
-    if (!navigator.onLine) { markPricesOffline("PRICES OFFLINE • BROWSER DISCONNECTED"); markCatOffline("CATALYSTS OFFLINE"); return; }
-    if (lastPriceSuccessMs > 0) { const a = Math.floor((Date.now() - lastPriceSuccessMs) / 1000); a <= 35 ? setPill("ew-live-status-pill", "ew-live-dot", "ew-live-label", true, "LIVE PRICES (" + lastPriceSource + ") • Updated " + a + "s ago") : markPricesOffline("PRICES OFFLINE / STALE (" + a + "s)"); }
-    if (lastCatSuccessMs > 0) { const ca = Math.floor((Date.now() - lastCatSuccessMs) / 1000); ca <= 90 ? setPill("sec2-live-pill", "sec2-live-dot", "sec2-live-label", true, "LIVE FEEDS (" + lastCatSource + ") • " + ca + "s ago") : markCatOffline("CATALYSTS STALE (" + ca + "s)"); }
-  }
   async function refreshFomc() {
     if (!navigator.onLine) return;
     try {
@@ -103,6 +103,9 @@
       const jMc = fmtCompact(d.jitosol.mcap); if (jMc && sv.at(6)) sv.at(6).textContent = jMc; const jVl = fmtCompact(d.jitosol.vol_24h); if (jVl && sv.at(7)) sv.at(7).textContent = jVl;
       const ltv = (14497.92 / (429.82 * d.jitosol.price)) * 100;
       if (rt.at(2)) { rt.at(2).textContent = (ltv < 50 ? "HEALTHY VAULT • " : "CAUTION • ") + ltv.toFixed(2) + "% LTV"; rt.at(2).classList.remove("tag-red", "tag-green", "tag-amber"); rt.at(2).classList.add(ltv < 50 ? "tag-green" : "tag-amber"); }
+      const cm = document.getElementById("chk-momentum-live"), cl = document.getElementById("chk-ltv-live");
+      if (cm) cm.textContent = "BTC " + fmtUSD(d.btc.price) + " (" + (d.btc.chg_24h >= 0 ? "+" : "") + d.btc.chg_24h.toFixed(2) + "%); SOL " + fmtUSD(d.sol.price);
+      if (cl) cl.textContent = ltv.toFixed(2) + "% LTV vs. 62.50% liq; $53.97 JitoSOL floor";
       const p0 = document.querySelector(".btn-preset");
       if (p0) { p0.setAttribute("data-jito", d.jitosol.price.toFixed(2)); p0.setAttribute("data-sol", d.sol.price.toFixed(2)); p0.textContent = "Current Live (" + fmtUSD(d.jitosol.price) + " JitoSOL)"; }
       if (!userTouchedSliders) { const js = document.getElementById("jitoSlider"), ss = document.getElementById("solSlider"); if (js) { js.value = d.jitosol.price.toFixed(2); js.dispatchEvent(new Event("input")); } if (ss) { ss.value = d.sol.price.toFixed(2); ss.dispatchEvent(new Event("input")); } userTouchedSliders = false; }
