@@ -168,3 +168,13 @@ def get_fomc_data():
 def serve_js():
     with open(BASE_DIR / "app.js", "r", encoding="utf-8") as f:
         return HTMLResponse(content=f.read(), media_type="application/javascript")
+
+from fastapi import Response
+
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon():
+    svg = (
+        '<svg xmlns="http://w3.org" viewBox="0 0 100 100">'
+        '<text y=".9em" font-size="90">🦅</text></svg>'
+    )
+    return Response(content=svg, media_type="image/svg+xml")
