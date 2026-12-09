@@ -33,7 +33,7 @@ jobs:
         if: steps.watchdog.outputs.EXIT_CODE == '2'
         run: |
           git config user.name "EagleWolf Watchdog Bot"
-          git config user.email "watchdog-bot@https://github.com"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
           git add index.html main.py live_updater.js
           git commit -m "Auto-heal: fix live site discrepancies detected by watchdog"
           git push origin main
