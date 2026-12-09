@@ -183,3 +183,8 @@ from fastapi import Response
 @app.get("/favicon.ico", include_in_schema=False)
 async def favicon():
     return Response(content="<svg xmlns=\"http://w3.org\" viewBox=\"0 0 100 100\"><text y=\".9em\" font-size=\"90\">🦅</text></svg>", media_type="image/svg+xml")
+
+from fastapi import Response
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon():
+    return Response(content='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🦅</text></svg>', media_type="image/svg+xml")
