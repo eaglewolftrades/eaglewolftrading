@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.log
+*.py[cod]
+build_*.py
+make_ui.py
+render_full_year.py

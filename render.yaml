@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: fomc-policy-meter
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn fomc_api:app --host 0.0.0.0 --port $PORT
