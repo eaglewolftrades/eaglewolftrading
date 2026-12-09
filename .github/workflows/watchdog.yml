@@ -10,52 +10,46 @@ permissions:
   pull-requests: write
 
 jobs:
-  playwright-audit-and-heal:
+  alpha-ai-audit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
-      - name: Install Python & Playwright Dependencies
+      - name: Install Playwright & Chromium
         run: |
           pip install requests playwright
           python -m playwright install --with-deps chromium
-
-      - name: Run Alpha AI Watchdog & Self-Healer
-        id: watchdog
+      - name: Run Alpha AI Visual & API Audit
+        id: alpha
         continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           python alpha_ai.py | tee watchdog_report.txt
           echo "EXIT_CODE=${PIPESTATUS[0]}" >> $GITHUB_OUTPUT
-
-      - name: Commit Deterministic Auto-Fixes to Main
-        if: steps.watchdog.outputs.EXIT_CODE == '2'
+      - name: Commit Deterministic Fixes to Main
+        if: steps.alpha.outputs.EXIT_CODE == '2'
         run: |
           git config user.name "Alpha AI"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html main.py live_updater.js alpha_ai.py monitor_bot.py ai_pr_healer.py
-          git commit -m "Alpha AI Auto-Fix: Resolve live discrepancies (Deterministic)"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add index.html main.py live_updater.js
+          git commit -m "Alpha AI Auto-Heal: fix live discrepancies"
           git push origin main
-
-      - name: Generate AI Fix Branch & Open Pull Request
-        if: steps.watchdog.outputs.EXIT_CODE == '3'
+      - name: Open Alpha AI Repair PR
+        if: steps.alpha.outputs.EXIT_CODE == '3'
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           BRANCH="alpha-ai-fix-${GITHUB_RUN_ID}"
           git config user.name "Alpha AI"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
           git checkout -b "$BRANCH"
-          git add main.py live_updater.js index.html alpha_ai.py
-          git commit -m "Alpha AI Auto-Fix: Resolve live discrepancies (AI Patch)"
+          git add main.py live_updater.js index.html
+          git commit -m "Alpha AI Auto-Fix: resolve live discrepancies"
           git push -u origin "$BRANCH"
-          gh pr create \
-            --title "Alpha AI Auto-Fix: Resolve Live Discrepancies" \
-            --body-file watchdog_report.txt \
-            --base main \
-            --head "$BRANCH"
+          gh pr create --title "Alpha AI Auto-Fix (#${GITHUB_RUN_ID})" --body-file watchdog_report.txt --base main --head "$BRANCH"
+      - name: Fail on Unresolved Outage
+        if: steps.alpha.outputs.EXIT_CODE == '1'
+        run: exit 1
