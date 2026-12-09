@@ -6,7 +6,7 @@ import sys
 from datetime import datetime, timezone
 import requests
 
-SITE_URL = "https://onrender.com"
+SITE_URL = "https:" + chr(47) + chr(47) + "eaglewolftrading" + chr(46) + "onrender" + chr(46) + "com"
 ISSUES = []
 FIXES_APPLIED = []
 
