@@ -80,15 +80,15 @@ function selectMeeting(id) { selId = id; renderStrip(); renderSel(); }
 
 function renderStrip() {
   const st = $('year-strip'), br = $('bar-markers');
-  if (!st || !br) return;
+  if (!st || !br || typeof MEETINGS === 'undefined') return;
   st.innerHTML = ''; br.innerHTML = '';
   MEETINGS.forEach(m => {
     const dim = (yrF !== 'ALL' && m.fy !== yrF), sel = (m.id === selId);
     const ch = mk('div', 'chip' + (sel ? ' sel' : '') + (dim ? ' dim' : ''));
     ch.onclick = () => selectMeeting(m.id);
-    const r1 = mk('div', '', m.short + ' · ' + m.fy); r1.style.cssText = 'font-size:11px;color:var(--mut);font-weight:700';
-    const r2 = mk('div', '', m.score.toFixed(1)); r2.style.cssText = 'font-size:18px;font-weight:800;margin:4px 0';
-    const r3 = mk('div', '', m.rate); r3.style.cssText = 'font-size:11px;color:var(--sub)';
+    const r1 = mk('div', '', m.short + ' · ' + m.fy);
+    const r2 = mk('div', '', m.score.toFixed(1));
+    const r3 = mk('div', '', m.rate);
     ch.append(r1, r2, r3); st.appendChild(ch);
     if (!dim) {
       const d = mk('div', 'mk' + (sel ? ' sel' : ''));
@@ -99,9 +99,9 @@ function renderStrip() {
   });
   const ds = window._decScore || 8.6, dr = window._decRate || '4.00–4.25% (Est)', dDim = (yrF !== 'ALL' && yrF !== 'FY27');
   const dc = mk('div', 'chip live' + (dDim ? ' dim' : ''));
-  const dr1 = mk('div', '', "Dec '26 · FY27"); dr1.style.cssText = 'font-size:11px;color:var(--hk);font-weight:700';
-  const dr2 = mk('div', '', ds.toFixed(1)); dr2.style.cssText = 'font-size:18px;font-weight:800;color:var(--hk);margin:4px 0';
-  const dr3 = mk('div', '', dr); dr3.style.cssText = 'font-size:11px;color:var(--sub)';
+  const dr1 = mk('div', '', "Dec '26 · FY27");
+  const dr2 = mk('div', '', ds.toFixed(1));
+  const dr3 = mk('div', '', dr);
   dc.append(dr1, dr2, dr3); st.appendChild(dc);
   if (!dDim) {
     const dm = mk('div', 'mk mk-live'); dm.style.left = ((ds - 1) / 9 * 100) + '%';
@@ -111,6 +111,7 @@ function renderStrip() {
 }
 
 function renderSel() {
+  if (typeof MEETINGS === 'undefined') return;
   const m = MEETINGS.find(x => x.id === selId) || MEETINGS[MEETINGS.length - 1];
   $('sel-title').textContent = 'COMPARE · ' + m.date.toUpperCase() + ' (' + m.fy + ')';
   $('sel-score').textContent = m.score.toFixed(1) + ' / 10 · ' + m.rate;
@@ -205,8 +206,8 @@ async function sync() {
   } catch (e) { $('st').textContent = 'Disconnected'; }
 }
 
-$('hdr-logo').append(makeLogo('FED', true));
-$('poly-logo').append(makeLogo('POLY', false));
-$('kalshi-logo').append(makeLogo('KALSHI', false));
-$('fed-logo').append(makeLogo('FED', false));
+if ($('hdr-logo')) $('hdr-logo').append(makeLogo('FED', true));
+if ($('poly-logo')) $('poly-logo').append(makeLogo('POLY', false));
+if ($('kalshi-logo')) $('kalshi-logo').append(makeLogo('KALSHI', false));
+if ($('fed-logo')) $('fed-logo').append(makeLogo('FED', false));
 renderStrip(); renderSel(); sync(); setInterval(sync, 5000);
