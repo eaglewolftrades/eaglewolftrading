@@ -179,17 +179,17 @@ async def favicon():
     )
     return Response(content=svg, media_type="image/svg+xml")
 
-from fastapi import Response
-@app.get("/favicon.ico", include_in_schema=False)
-async def favicon():
-    return Response(content="<svg xmlns=\"http://w3.org\" viewBox=\"0 0 100 100\"><text y=\".9em\" font-size=\"90\">🦅</text></svg>", media_type="image/svg+xml")
-
-from fastapi import Response
-@app.get("/favicon.ico", include_in_schema=False)
-async def favicon():
-    return Response(content='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🦅</text></svg>', media_type="image/svg+xml")
-
 from fastapi import Request, Response
+
+@app.get("/fomc", response_class=HTMLResponse)
+def fomc_meter():
+    with open("fomc.html", "r", encoding="utf-8") as f:
+        return HTMLResponse(content=f.read())
+
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon():
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🦅</text></svg>'
+    return Response(content=svg, media_type="image/svg+xml")
 
 @app.middleware("http")
 async def allow_head_requests(request: Request, call_next):

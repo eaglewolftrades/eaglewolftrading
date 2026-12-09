@@ -1,308 +1,1825 @@
-<!doctype html><html><head><meta charset="utf-8"><title>EagleWolf Trading · FOMC Policy Meter</title><style>
-:root{--bg:#f8fafc;--card:#fff;--bdr:#e2e8f0;--tx:#0f172a;--mut:#64748b;--sub:#334155;--th:#f1f5f9;--fc:#f8fafc;--hk:#dc2626;--hkbg:#fef2f2;--nt:#d97706;--ntbg:#fffbeb;--dv:#089981;--dvbg:#ecfdf5;--mk:#0f172a;--mktx:#fff}
-[data-theme="dark"]{--bg:#131722;--card:#1e222d;--bdr:#2a2e39;--tx:#d1d4dc;--mut:#787b86;--sub:#b2b5be;--th:#181c27;--fc:#161a25;--hk:#f23645;--hkbg:rgba(242,54,69,.15);--nt:#ff9800;--ntbg:rgba(255,152,0,.15);--dv:#089981;--dvbg:rgba(8,153,129,.15);--mk:#2a2e39;--mktx:#f0f3fa}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;background:var(--bg);color:var(--tx);margin:0;padding:24px}
-.wrap{max-width:1200px;margin:0 auto}
-.hdr{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid var(--bdr);padding-bottom:14px;margin-bottom:18px}
-.hdr h1{margin:0;font-size:22px;letter-spacing:-.02em}
-.trow{display:flex;align-items:center;gap:10px}
-.icrow{display:flex;align-items:center;gap:8px}
-.ctrl{display:flex;align-items:center;gap:8px;flex-shrink:0}
-.pill{font-size:12px;background:rgba(8,153,129,.14);color:#089981;border:1px solid rgba(8,153,129,.35);padding:5px 12px;border-radius:999px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center}
-.cd-pill{font-size:12px;background:rgba(242,54,69,.14);color:#f23645;border:1px solid rgba(242,54,69,.35);padding:5px 12px;border-radius:999px;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center}
-.btn{font-size:12px;font-weight:600;background:var(--card);color:var(--tx);border:1px solid var(--bdr);padding:5px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
-.btn.active{background:#089981;color:#fff;border-color:#089981}
-.card{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:16px;margin-bottom:16px}
-.card.live{border:2px solid var(--hk)}
-.tbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
-.lbls{display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:var(--mut)}
-.bar{position:relative;height:14px;border-radius:999px;background:linear-gradient(90deg,#089981 0%,#4caf50 25%,#ff9800 50%,#ff5722 75%,#f23645 100%);margin:34px 0 12px}
-.mk{position:absolute;top:-26px;transform:translateX(-50%);text-align:center;cursor:pointer;transition:left .3s}
-.mkl{font-size:10px;font-weight:700;background:var(--mk);color:var(--mktx);padding:2px 5px;border-radius:4px;border:1px solid var(--bdr);white-space:nowrap}
-.mk.sel .mkl{background:#ff9800;color:#131722;border-color:#ff9800}
-.mk-live .mkl{background:#f23645;color:#fff;border:none}
-.mkd{width:12px;height:12px;border-radius:50%;background:var(--card);border:3px solid var(--mk);margin:3px auto 0}
-.mk.sel .mkd{border-color:#ff9800}
-.mk-live .mkd{border-color:#f23645}
-.strip{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;margin-bottom:16px}
-.chip{background:var(--card);border:1px solid var(--bdr);border-radius:8px;padding:10px 8px;cursor:pointer;text-align:center}
-.chip.sel{border-color:#ff9800}
-.chip.live{border-color:var(--hk)}
-.chip.dim{opacity:.35}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
-.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
-.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
-.acard{background:var(--card);border:1px solid var(--bdr);border-radius:9px;padding:12px}
-.atop{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
-.acat{font-size:10px;font-weight:700;text-transform:uppercase;padding:2px 6px;border-radius:4px;background:var(--bg);color:var(--mut);border:1px solid var(--bdr)}
-.achg{font-size:12px;font-weight:800}
-.up{color:var(--dv)}.dn{color:var(--hk)}.flat{color:var(--nt)}
-.aprice{font-size:18px;font-weight:800;color:var(--tx);margin:2px 0}
-.aname{font-size:12px;font-weight:700;color:var(--sub)}
-.abias{font-size:11px;color:var(--mut);margin-top:6px;padding-top:6px;border-top:1px solid var(--bdr);line-height:1.35}
-.srow{display:flex;align-items:baseline;justify-content:space-between;margin:6px 0}
-.snum{font-size:26px;font-weight:800;color:var(--hk)}
-.badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;text-transform:uppercase;display:inline-block}
-.hawkish{background:var(--hkbg);color:var(--hk)}
-.neutral{background:var(--ntbg);color:var(--nt)}
-.dovish{background:var(--dvbg);color:var(--dv)}
-.cgrid{position:relative;border-left:1px solid var(--bdr);border-bottom:1px solid var(--bdr);padding:8px 0;background-image:linear-gradient(to right,var(--bdr) 1px,transparent 1px);background-size:25% 100%}
-.crow{display:flex;align-items:center;gap:8px;margin:7px 0;padding-left:8px}
-.clbl{width:36%;font-size:11px;font-weight:600;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cbarw{flex:1;display:flex;align-items:center;gap:6px}
-.cbar{height:16px;border-radius:0 4px 4px 0;transition:width .4s;min-width:3px}
-.cval{font-size:11px;font-weight:800;color:var(--tx);white-space:nowrap}
-.caxis{display:flex;justify-content:space-between;font-size:10px;color:var(--mut);margin-left:36%;padding-left:8px;padding-top:4px}
-.mtabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
-.mtab{font-size:11px;font-weight:700;padding:3px 9px;border-radius:5px;border:1px solid var(--bdr);background:var(--bg);color:var(--mut);cursor:pointer}
-.mtab.act{background:var(--tx);color:var(--bg);border-color:var(--tx)}
-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--bdr);margin-bottom:16px}
-th,td{padding:12px;border-bottom:1px solid var(--bdr);text-align:left;vertical-align:top;font-size:13px;color:var(--sub)}
-th{background:var(--th);font-weight:700;color:var(--tx)}
-.fcol{width:16%;font-weight:700;text-align:center;background:var(--fc);color:var(--tx)}
-.orow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--bdr);font-size:13px}
-.orow:last-child{border-bottom:none}
-a{color:var(--tx);text-decoration:none;border-bottom:1px dotted var(--mut)}
-a:hover{color:#fff;border-bottom-color:#fff}
-@media(max-width:900px){.strip{grid-template-columns:repeat(4,1fr)}.mgrid{grid-template-columns:repeat(2,1fr)}.g2,.pgrid{grid-template-columns:1fr}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eagle &amp; Wolf Trading Firm, LLC — Institutional Strategy Command Center</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & OBSIDIAN TERMINAL THEME (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================== */
+    :root {
+      --bg-canvas: #0b0e14;
+      --bg-card: #121722;
+      --bg-subcard: #0e131c;
+      --bg-hover: #182030;
+      --border-subtle: #1f2738;
+      --border-strong: #2d384f;
 
-.strip {
-  display: grid !important;
-  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-  gap: 8px !important;
-  overflow-x: visible !important;
-}
-.chip {
-  padding: 10px 8px !important;
-  min-width: 0 !important;
-}
-.chip div {
-  font-size: 11px !important;
-}
-.chip div:nth-child(2) {
-  font-size: 18px !important;
-  margin: 4px 0 !important;
-}
-.chip.live {
-  grid-column: span 2 !important;
-}
-@media(max-width: 640px) {
-  .strip { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
-  .chip.live { grid-column: span 1 !important; }
-}
-</style></head><body><div class="wrap"><div class="hdr"><div><div class="trow"><span id="hdr-logo"></span><h1>EagleWolf Trading · FOMC Policy Meter</h1></div><div style="font-size:13px;color:var(--mut);margin-top:4px">Federal Reserve Policy Stance · Cross-Asset Reaction · Polymarket & Kalshi Odds</div></div><div class="ctrl"><span class="cd-pill" id="cd-pill">⏱ Loading...</span><button class="btn" id="tbtn" onclick="toggleTheme()">Light Mode</button><span class="pill" id="st">Connecting...</span></div></div><div class="card"><div class="tbar"><span style="font-size:12px;font-weight:700;color:var(--mut)">2026 MEETING TIMELINE (CLICK ANY MEETING TO COMPARE)</span><div style="display:flex;gap:6px"><button class="btn active" id="f-ALL" onclick="setFilter('ALL')">YoY + 2026 (9)</button><button class="btn" id="f-FY26" onclick="setFilter('FY26')">FY 2026 (Jan–Sep)</button><button class="btn" id="f-FY27" onclick="setFilter('FY27')">FY 2027 (Oct–Dec)</button></div></div><div class="lbls"><span>1 · Ultra Dovish</span><span>3 · Dovish</span><span>5 · Neutral</span><span>7.5 · Hawkish</span><span>10 · Ultra Hawkish</span></div><div class="bar" id="bar-markers"></div></div><div class="strip" id="year-strip"></div><div class="g2"><div class="card"><div id="sel-title" style="font-size:12px;font-weight:700;color:var(--nt)">COMPARE</div><div class="srow"><span class="snum" id="sel-score" style="color:var(--tx)">8.0 / 10</span><span class="badge hawkish" id="sel-badge">Hawkish Hold</span></div><p id="sel-sum" style="font-size:13px;margin:0"></p></div><div class="card live"><div id="d-st" style="font-size:12px;font-weight:700;color:var(--hk)">DEC 8–9, 2026 · LIVE</div><div class="srow"><span class="snum" id="d-sc">8.6 / 10</span><span class="badge hawkish" id="d-bg">Firmly Hawkish</span></div><p id="d-sm" style="font-size:13px;margin:0">Awaiting live feed...</p></div></div><table><thead><tr><th id="th-sel" style="width:42%">Selected 2026 Meeting</th><th class="fcol">Factor</th><th style="width:42%">Dec 9, 2026 (Today · Auto-Updating)</th></tr></thead><tbody><tr><td id="l-rate">Loading...</td><td class="fcol">Rate Action</td><td id="f-rate">Loading...</td></tr><tr><td id="l-vote">Loading...</td><td class="fcol">Vote Unity</td><td id="f-vote">Loading...</td></tr><tr><td id="l-cuts">Loading...</td><td class="fcol">Future Cuts</td><td id="f-cuts">Loading...</td></tr><tr><td id="l-hike">Loading...</td><td class="fcol">Hike Risk</td><td id="f-hike">Loading...</td></tr><tr><td id="l-inf">Loading...</td><td class="fcol">Inflation View</td><td id="f-inf">Loading...</td></tr><tr><td id="l-bs">Loading...</td><td class="fcol">Balance Sheet</td><td id="f-bs">Loading...</td></tr></tbody></table><div style="font-size:12px;font-weight:700;color:var(--mut);margin:4px 0 8px">CROSS-ASSET MARKET REACTION & FOMC SENSITIVITY (STOCKS · CRYPTO · RATES · FX · GOLD · VIX)</div><div class="mgrid" id="mkt-grid"></div><div class="pgrid"><div class="card"><h3 class="icrow" style="margin:0 0 8px;font-size:15px"><span id="poly-logo"></span><span>Polymarket · 3-Month Rate Chart</span></h3><div id="odds">Loading...</div></div><div class="card"><h3 class="icrow" style="margin:0 0 8px;font-size:15px"><span id="kalshi-logo"></span><span>Kalshi (CFTC) · 3-Month Rate Chart</span></h3><div id="kalshi">Loading...</div></div></div><div class="card"><h3 class="icrow" style="margin:0 0 8px;font-size:15px"><span id="fed-logo"></span><span>Federal Reserve Monetary Policy RSS (2:00 PM ET Watch)</span></h3><div id="rss">Loading...</div></div><script>const MEETINGS = [{"id": "dec25", "short": "Dec '25 (YoY)", "date": "Dec 10, 2025", "fy": "FY26", "score": 4.2, "badge": "Dovish Cut (9\u20133)", "tone": "dovish", "rate": "3.50-3.75%", "summary": "YoY Baseline: Cut 25 bps to 3.50\u20133.75% in a 9\u20133 vote (Miran dissented for -50 bps; Goolsbee & Schmid dissented for hold) while signaling a higher bar for further cuts.", "factors": {"rate_action": ["Cut (-25 bps)", "dovish", "Lowered target range by 25 bps to 3.50\u20133.75%."], "vote_unity": ["3-Way Dissent (9\u20133)", "neutral", "1 dissent for -50 bps cut; 2 dissents for no change."], "future_cuts": ["Higher Bar", "neutral", "Added 'extent and timing' language, signaling a pause ahead."], "hike_risk": ["Off the Table", "dovish", "Policy bias remained tilted toward gradual normalization."], "inflation_view": ["Somewhat Elevated", "hawkish", "Noted inflation remained somewhat elevated above 2%."], "balance_sheet": ["T-Bill Purchases", "dovish", "Initiated reserve-management Treasury bill purchases."]}}, {"id": "jan", "short": "Jan '26", "date": "Jan 28, 2026", "fy": "FY26", "score": 5.2, "badge": "Neutral Hold", "tone": "neutral", "rate": "3.50-3.75%", "summary": "Held at 3.50-3.75% to start 2026.", "factors": {"rate_action": ["Hold (3.50-3.75%)", "neutral", "Maintained target range."], "vote_unity": ["Consensus Hold", "neutral", "Broad committee alignment."], "future_cuts": ["Data-Dependent", "neutral", "No timing pre-commitment."], "hike_risk": ["Low / Watchful", "neutral", "Upside inflation risks noted."], "inflation_view": ["Somewhat Elevated", "hawkish", "Slowed toward 2% goal."], "balance_sheet": ["Ample Reserves", "neutral", "Standard reserve ops."]}}, {"id": "mar", "short": "Mar '26", "date": "Mar 18, 2026", "fy": "FY26", "score": 5.5, "badge": "Cautious Hold", "tone": "neutral", "rate": "3.50-3.75%", "summary": "Held at 3.50-3.75%; SEP trimmed projected cuts.", "factors": {"rate_action": ["Hold (3.50-3.75%)", "neutral", "Left policy rate unchanged."], "vote_unity": ["Near-Unanimous", "neutral", "Patience warranted."], "future_cuts": ["Bar Rising", "hawkish", "SEP trimmed easing path."], "hike_risk": ["Symmetric Risks", "neutral", "Two-sided risks highlighted."], "inflation_view": ["Sticky Core", "hawkish", "Core remained above 2%."], "balance_sheet": ["Ample Reserves", "neutral", "No runoff changes."]}}, {"id": "apr", "short": "Apr '26", "date": "Apr 29, 2026", "fy": "FY26", "score": 6.0, "badge": "Slightly Hawkish", "tone": "neutral", "rate": "3.50-3.75%", "summary": "Third hold at 3.50-3.75%; noted stalled progress.", "factors": {"rate_action": ["Hold (3.50-3.75%)", "neutral", "Maintained restrictive rate."], "vote_unity": ["Unified Hold", "neutral", "Supported holding steady."], "future_cuts": ["On Ice", "hawkish", "Removed easing confidence."], "hike_risk": ["Tail Risk Emerging", "hawkish", "Noted energy/tariff risks."], "inflation_view": ["Stalled Progress", "hawkish", "Lack of progress to 2%."], "balance_sheet": ["Ample Reserves", "neutral", "No balance sheet change."]}}, {"id": "jun", "short": "Jun '26", "date": "Jun 17, 2026", "fy": "FY26", "score": 6.8, "badge": "Hawkish Shift", "tone": "hawkish", "rate": "3.50-3.75%", "summary": "June SEP dot plot erased remaining 2026 rate cuts.", "factors": {"rate_action": ["Hawkish Hold", "neutral", "Held at 3.50-3.75%."], "vote_unity": ["Hawkish Tilt", "hawkish", "Higher-for-longer majority."], "future_cuts": ["Cuts Removed", "hawkish", "Median dot erased 2026 cuts."], "hike_risk": ["Live Discussion", "hawkish", "Debated restrictive stance."], "inflation_view": ["Re-Accelerating", "hawkish", "Upside inflation surprises."], "balance_sheet": ["Ample Reserves", "neutral", "No balance sheet change."]}}, {"id": "jul", "short": "Jul '26", "date": "Jul 29, 2026", "fy": "FY26", "score": 7.4, "badge": "Three-Way Split", "tone": "hawkish", "rate": "3.50-3.75%", "summary": "Held amid a three-way split ahead of Sep hike.", "factors": {"rate_action": ["Hold (3.50-3.75%)", "neutral", "Final pause before hike."], "vote_unity": ["Three-Way Dissent", "hawkish", "Hawks pushed for +25 bps."], "future_cuts": ["Off the Table", "hawkish", "Zero easing bias."], "hike_risk": ["Imminent", "hawkish", "Signaled tightening bias."], "inflation_view": ["Elevated", "hawkish", "Notably above 2% target."], "balance_sheet": ["Ample Reserves", "neutral", "Maintained ample reserves."]}}, {"id": "sep", "short": "Sep '26", "date": "Sep 16, 2026", "fy": "FY26", "score": 8.5, "badge": "Firmly Hawkish", "tone": "hawkish", "rate": "3.75-4.00%", "summary": "Unanimous 12-0 25 bps hike to 3.75-4.00%.", "factors": {"rate_action": ["Tightening (+25)", "hawkish", "Hiked to 3.75-4.00%."], "vote_unity": ["Unanimous (12-0)", "hawkish", "Full committee alignment."], "future_cuts": ["No Easing Signal", "hawkish", "Price stability pledge."], "hike_risk": ["Hikes Credible", "hawkish", "Further tightening live."], "inflation_view": ["Elevated", "hawkish", "Timelier return to 2%."], "balance_sheet": ["Continuity", "neutral", "No balance sheet change."]}}, {"id": "oct", "short": "Oct '26", "date": "Oct 28, 2026", "fy": "FY27", "score": 8.0, "badge": "Hawkish Hold", "tone": "hawkish", "rate": "3.75-4.00%", "summary": "Held at 3.75-4.00% with 2 hawkish dissents (+25).", "factors": {"rate_action": ["Hawkish Pause", "neutral", "Held after Sep hike."], "vote_unity": ["Dissents (10-2)", "hawkish", "Cook & Hammack +25 bps."], "future_cuts": ["No Easing Signal", "hawkish", "Zero guidance for cuts."], "hike_risk": ["Elevated", "hawkish", "Further hikes live risk."], "inflation_view": ["Elevated", "hawkish", "No trajectory satisfaction."], "balance_sheet": ["Continuity", "neutral", "Maintained ample reserves."]}}];</script><script>
-let selId = 'oct', yrF = 'ALL', chartIdx = 1;
-const $ = id => document.getElementById(id);
-const mk = (t, c, txt) => {
-  const e = document.createElement(t);
-  if (c) e.className = c;
-  if (txt !== undefined) e.textContent = txt;
-  return e;
-};
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
 
-const LOGOS = {
-  FED: { bg: '#064e3b', fg: '#34d399', txt: 'FR', ring: '#34d399' },
-  POLY: { bg: '#1d4ed8', fg: '#ffffff', txt: 'P', ring: '#60a5fa' },
-  KALSHI: { bg: '#047857', fg: '#ffffff', txt: 'K', ring: '#34d399' },
-  'BTC-USD': { bg: '#f7931a', fg: '#ffffff', txt: '₿' },
-  'ETH-USD': { bg: '#627eea', fg: '#ffffff', txt: 'Ξ' },
-  SPY: { bg: '#b91c1c', fg: '#ffffff', txt: '500' },
-  QQQ: { bg: '#0369a1', fg: '#ffffff', txt: 'Q' },
-  '^TNX': { bg: '#334155', fg: '#f8fafc', txt: '10Y' },
-  'DX-Y.NYB': { bg: '#15803d', fg: '#ffffff', txt: '$' },
-  'GC=F': { bg: '#d97706', fg: '#ffffff', txt: 'Au' },
-  '^VIX': { bg: '#7e22ce', fg: '#ffffff', txt: 'VIX' }
-};
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.12);
+      --emerald-border: rgba(16, 185, 129, 0.35);
 
-function makeLogo(key, lg) {
-  const cfg = LOGOS[key] || { bg: '#334155', fg: '#fff', txt: '•' };
-  const sz = lg ? 28 : 20;
-  const el = document.createElement('span');
-  el.textContent = cfg.txt;
-  el.style.cssText = [
-    'display:inline-flex',
-    'align-items:center',
-    'justify-content:center',
-    'width:' + sz + 'px',
-    'height:' + sz + 'px',
-    'border-radius:50%',
-    'background:' + cfg.bg,
-    'color:' + cfg.fg,
-    'font-weight:800',
-    'flex-shrink:0',
-    'user-select:none',
-    'box-sizing:border-box',
-    'font-size:' + (cfg.txt.length >= 3 ? '9px' : (cfg.txt.length === 2 ? '11px' : '13px')),
-    cfg.ring ? ('border:1.5px solid ' + cfg.ring) : 'border:1px solid rgba(255,255,255,0.15)'
-  ].join(';');
-  return el;
-}
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(245, 158, 11, 0.35);
 
-function setTheme(t) {
-  document.documentElement.setAttribute('data-theme', t);
-  localStorage.setItem('fomc_theme', t);
-  if ($('tbtn')) $('tbtn').textContent = t === 'dark' ? 'Light Mode' : 'Dark Mode';
-}
-function toggleTheme() {
-  setTheme((document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark');
-}
-setTheme(localStorage.getItem('fomc_theme') || 'dark');
+      --crimson: #ef4444;
+      --crimson-bg: rgba(239, 68, 68, 0.13);
+      --crimson-border: rgba(239, 68, 68, 0.38);
 
-function tickCd() {
-  const targets = [
-    { l: 'Dec 9 Decision', iso: '2026-12-09T14:00:00-05:00' },
-    { l: "Jan 27 '27 Decision", iso: '2027-01-27T14:00:00-05:00' }
-  ];
-  const now = Date.now(), nxt = targets.find(x => new Date(x.iso).getTime() > now);
-  if (!nxt || !$('cd-pill')) return;
-  const diff = Math.max(0, new Date(nxt.iso).getTime() - now);
-  const d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000);
-  const m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
-  const p = n => String(n).padStart(2, '0');
-  $('cd-pill').textContent = '⏱ ' + nxt.l + ': ' + (d > 0 ? d + 'd ' : '') + p(h) + 'h ' + p(m) + 'm ' + p(s) + 's';
-}
-tickCd();
-setInterval(tickCd, 1000);
+      --indigo: #818cf8;
+      --indigo-bg: rgba(129, 140, 248, 0.12);
+      --indigo-border: rgba(129, 140, 248, 0.35);
 
-function setFilter(f) {
-  yrF = f;
-  ['ALL', 'FY26', 'FY27'].forEach(k => { if ($('f-' + k)) $('f-' + k).classList.toggle('active', k === f); });
-  renderStrip();
-}
-function selectMeeting(id) { selId = id; renderStrip(); renderSel(); }
-
-function renderStrip() {
-  const st = $('year-strip'), br = $('bar-markers');
-  if (!st || !br || typeof MEETINGS === 'undefined') return;
-  st.innerHTML = ''; br.innerHTML = '';
-  MEETINGS.forEach(m => {
-    const dim = (yrF !== 'ALL' && m.fy !== yrF), sel = (m.id === selId);
-    const ch = mk('div', 'chip' + (sel ? ' sel' : '') + (dim ? ' dim' : ''));
-    ch.onclick = () => selectMeeting(m.id);
-    const r1 = mk('div', '', m.short + ' · ' + m.fy);
-    const r2 = mk('div', '', m.score.toFixed(1));
-    const r3 = mk('div', '', m.rate);
-    ch.append(r1, r2, r3); st.appendChild(ch);
-    if (!dim) {
-      const d = mk('div', 'mk' + (sel ? ' sel' : ''));
-      d.style.left = ((m.score - 1) / 9 * 100) + '%'; d.onclick = () => selectMeeting(m.id);
-      d.append(mk('div', 'mkl', m.short + ' · ' + m.score.toFixed(1)), mk('div', 'mkd'));
-      br.appendChild(d);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     }
-  });
-  const ds = window._decScore || 8.6, dr = window._decRate || '4.00–4.25% (Est)', dDim = (yrF !== 'ALL' && yrF !== 'FY27');
-  const dc = mk('div', 'chip live' + (dDim ? ' dim' : ''));
-  const dr1 = mk('div', '', "Dec '26 · FY27");
-  const dr2 = mk('div', '', ds.toFixed(1));
-  const dr3 = mk('div', '', dr);
-  dc.append(dr1, dr2, dr3); st.appendChild(dc);
-  if (!dDim) {
-    const dm = mk('div', 'mk mk-live'); dm.style.left = ((ds - 1) / 9 * 100) + '%';
-    dm.append(mk('div', 'mkl', "Dec '26 · " + ds.toFixed(1)), mk('div', 'mkd'));
-    br.appendChild(dm);
-  }
-}
 
-function renderSel() {
-  if (typeof MEETINGS === 'undefined') return;
-  const m = MEETINGS.find(x => x.id === selId) || MEETINGS[MEETINGS.length - 1];
-  $('sel-title').textContent = 'COMPARE · ' + m.date.toUpperCase() + ' (' + m.fy + ')';
-  $('sel-score').textContent = m.score.toFixed(1) + ' / 10 · ' + m.rate;
-  $('sel-badge').className = 'badge ' + m.tone; $('sel-badge').textContent = m.badge;
-  $('sel-sum').textContent = m.summary; $('th-sel').textContent = m.date + ' (' + m.rate + ')';
-  [['rate_action','l-rate'],['vote_unity','l-vote'],['future_cuts','l-cuts'],['hike_risk','l-hike'],['inflation_view','l-inf'],['balance_sheet','l-bs']].forEach(([k, id]) => {
-    const f = m.factors[k], td = $(id); td.innerHTML = '';
-    const p = mk('p', '', f[2]); p.style.margin = '6px 0 0';
-    td.append(mk('span', 'badge ' + f[1], f[0]), p);
-  });
-}
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-function setF(id, it) {
-  if (!it) return;
-  const td = $(id); td.innerHTML = '';
-  const p = mk('p', '', it.text); p.style.margin = '6px 0 0';
-  td.append(mk('span', 'badge ' + it.tone, it.badge), p);
-}
+    html, body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
 
-function barColor(lbl) {
-  const s = lbl.toLowerCase();
-  if (s.includes('increase') || s.includes('hike') || s.includes('>')) return 'var(--hk)';
-  if (s.includes('decrease') || s.includes('cut') || s.includes('<')) return 'var(--dv)';
-  return 'var(--nt)';
-}
+    body {
+      background-image: radial-gradient(rgba(148, 163, 184, 0.065) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
 
-function renderChart(box, list, emptyMsg) {
-  box.innerHTML = '';
-  if (!list || !list.length) { box.textContent = emptyMsg; return; }
-  const tabs = mk('div', 'mtabs');
-  list.slice(0, 3).forEach((ev, i) => {
-    const t = mk('button', 'mtab' + (i === Math.min(chartIdx, list.length - 1) ? ' act' : ''), ev.event);
-    t.onclick = () => { chartIdx = i; if (window._d) { renderChart($('odds'), window._d.fomc_odds, 'No Polymarket data.'); renderChart($('kalshi'), window._d.kalshi_odds, 'No Kalshi data.'); } };
-    tabs.appendChild(t);
-  });
-  box.appendChild(tabs);
-  const ev = list[Math.min(chartIdx, list.length - 1)];
-  const grid = mk('div', 'cgrid');
-  ev.outcomes.slice(0, 5).forEach(o => {
-    const row = mk('div', 'crow'), lbl = mk('div', 'clbl', o.outcome); lbl.title = o.outcome;
-    const wrap = mk('div', 'cbarw'), bar = mk('div', 'cbar');
-    bar.style.width = Math.min(82, Math.max(1.5, o.probability_pct * 0.82)) + '%';
-    bar.style.background = barColor(o.outcome);
-    wrap.append(bar, mk('span', 'cval', o.probability_pct.toFixed(1) + '%'));
-    row.append(lbl, wrap); grid.appendChild(row);
-  });
-  const axis = mk('div', 'caxis');
-  ['0%','25%','50%','75%','100%'].forEach(k => axis.appendChild(mk('span', '', k)));
-  box.append(grid, axis);
-}
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
 
-function renderMarkets(list) {
-  const box = $('mkt-grid'); box.innerHTML = '';
-  (list || []).forEach(m => {
-    const c = mk('div', 'acard'), top = mk('div', 'atop'), left = mk('div', 'icrow');
-    left.append(makeLogo(m.sym, false), mk('span', 'acat', m.cat));
-    const cls = m.chg_pct > 0.02 ? 'up' : (m.chg_pct < -0.02 ? 'dn' : 'flat');
-    const sign = m.chg_pct > 0 ? '+' : '';
-    top.append(left, mk('span', 'achg ' + cls, sign + m.chg_pct.toFixed(2) + '%'));
-    const nm = mk('div', 'aname', m.name + ' (' + m.sym.replace('-USD','').replace('^','').replace('=F','') + ')');
-    const bs = mk('div', 'abias', 'FOMC Impact: ' + m.bias);
-    c.append(top, mk('div', 'aprice', m.price), nm, bs);
-    box.appendChild(c);
-  });
-}
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 16px;
+    }
 
-async function sync() {
+    @media (min-width: 768px) {
+      .container {
+        padding: 24px;
+      }
+    }
+
+    /* ==========================================================================
+       TOP HEADER CARD
+       ========================================================================== */
+    .header-card {
+      background: linear-gradient(180deg, #141a26 0%, #101520 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .header-top {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (min-width: 1024px) {
+      .header-top {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .logo-badge {
+      width: 54px;
+      height: 54px;
+      min-width: 54px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 35% 25%, #232c3d 0%, #080b10 100%);
+      border: 1px solid #3a4963;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+    }
+
+    .brand-info {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .brand-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: #ffffff;
+    }
+
+    @media (min-width: 640px) {
+      .brand-title {
+        font-size: 1.3rem;
+      }
+    }
+
+    .strategy-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 7px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      background: #1b2232;
+      border: 1px solid #2e3a52;
+    }
+
+    .timestamp-line {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .status-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(31, 39, 56, 0.85);
+    }
+
+    @media (min-width: 1024px) {
+      .status-pills-row {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: none;
+        justify-content: flex-end;
+      }
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .pill-green {
+      color: #34d399;
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+    }
+
+    .pill-amber {
+      color: #fbbf24;
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+
+    .pill-red {
+      color: #f87171;
+      background: var(--crimson-bg);
+      border-color: var(--crimson-border);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-green {
+      background-color: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    .dot-red {
+      background-color: var(--crimson);
+      box-shadow: 0 0 8px var(--crimson);
+    }
+
+    /* ==========================================================================
+       SECTION HEADERS
+       ========================================================================== */
+    .section-wrap {
+      margin-bottom: 26px;
+    }
+
+    .section-header {
+      margin-bottom: 14px;
+    }
+
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .accent-bar {
+      width: 3px;
+      height: 18px;
+      border-radius: 3px;
+      background: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    .accent-bar.red { background: var(--crimson); }
+    .accent-bar.amber { background: var(--amber); }
+    .accent-bar.indigo { background: var(--indigo); }
+
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #f8fafc;
+    }
+
+    .section-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      padding-left: 13px;
+    }
+
+    /* ==========================================================================
+       SECTION 1: LIVE MARKET TELEMETRY & LIQUIDATION HEATMAP CARDS
+       ========================================================================== */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 1024px) {
+      .telemetry-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .telemetry-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .asset-id {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .coin-logo-wrap {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .asset-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .asset-meta {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .regime-tag {
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-align: right;
+      line-height: 1.25;
+      flex-shrink: 0;
+    }
+
+    .tag-red {
+      background: var(--crimson-bg);
+      border: 1px solid var(--crimson-border);
+      color: #fca5a5;
+    }
+
+    .tag-amber {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: #fcd34d;
+    }
+
+    .tag-green {
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      color: #6ee7b7;
+    }
+
+    .price-spark-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 15px;
+    }
+
+    .price-block {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .big-price {
+      font-size: 1.72rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .price-change {
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .sparkline-box {
+      width: 112px;
+      height: 44px;
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .sparkline-box.neon-green {
+      border-color: rgba(16, 185, 129, 0.35);
+      box-shadow: inset 0 0 12px rgba(16, 185, 129, 0.08);
+    }
+
+    .sparkline-box.neon-red {
+      border-color: rgba(239, 68, 68, 0.35);
+      box-shadow: inset 0 0 12px rgba(239, 68, 68, 0.08);
+    }
+
+    .sparkline-label {
+      font-size: 0.56rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      line-height: 1;
+    }
+
+    .text-red { color: #f87171; }
+    .text-amber { color: #fbbf24; }
+    .text-green { color: #34d399; }
+    .text-indigo { color: #a5b4fc; }
+
+    .price-subnote {
+      font-size: 0.71rem;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    .market-stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+      padding: 8px 9px;
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+    }
+
+    .stat-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .stat-k {
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .stat-v {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ladder-divider {
+      height: 1px;
+      background: var(--border-subtle);
+      margin: 13px 0 11px;
+    }
+
+    .ladder-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .ladder-title {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+    }
+
+    .ladder-prob {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #fbbf24;
+    }
+
+    .heatmap-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    @media (max-width: 420px) {
+      .heatmap-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cluster-box {
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .cluster-box.magnet {
+      border-color: rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.04);
+    }
+
+    .cluster-box.vault-highlight {
+      border-color: rgba(16, 185, 129, 0.32);
+      background: rgba(16, 185, 129, 0.04);
+    }
+
+    .cluster-label {
+      font-size: 0.63rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .cluster-box.magnet .cluster-label {
+      color: #fbbf24;
+    }
+
+    .cluster-box.vault-highlight .cluster-label {
+      color: #34d399;
+    }
+
+    .cluster-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.72rem;
+    }
+
+    .cluster-caption {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    /* ==========================================================================
+       SECTION 2: NEWS, FLOWS & SCHEDULED CATALYSTS TABLE
+       ========================================================================== */
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.8rem;
+    }
+
+    thead tr {
+      background: #0e131d;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    th {
+      padding: 11px 14px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(31, 39, 56, 0.75);
+      color: #cbd5e1;
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: rgba(24, 32, 48, 0.65);
+    }
+
+    .td-title {
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .badge-sm {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       SECTION 3: COLOR-CODED TRIPLE CHECKLISTS
+       ========================================================================== */
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 1024px) {
+      .checklist-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .chk-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chk-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .chk-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .chk-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #0a0e17;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .chk-items {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chk-item {
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 11px 12px;
+    }
+
+    .chk-item.st-red { border-left: 3px solid var(--crimson); }
+    .chk-item.st-amber { border-left: 3px solid var(--amber); }
+    .chk-item.st-green { border-left: 3px solid var(--emerald); }
+
+    .chk-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .chk-item-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .chk-item-desc {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       SECTION 4: INTERACTIVE "WHAT-IF" VAULT & ACCUMULATION SIMULATOR
+       ========================================================================== */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .btn-preset {
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: #161d2b;
+      border: 1px solid #29354d;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-preset:hover {
+      background: #1f293d;
+      border-color: #475569;
+      color: #ffffff;
+    }
+
+    .btn-preset.active {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: #34d399;
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 900px) {
+      .sliders-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .slider-box {
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .slider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .slider-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .slider-val {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #34d399;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 2px solid #0b0e14;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 2px solid #0b0e14;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+      cursor: pointer;
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .outputs-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .outputs-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .outputs-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .out-card {
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .out-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .out-value-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .out-value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .out-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      padding: 12px 0 24px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="live-fomc-bar" style="background:linear-gradient(90deg,#0f172a,#1e293b);border-bottom:1px solid #334155;padding:10px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;font-family:system-ui,-apple-system,sans-serif;font-size:13px;color:#e2e8f0;">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span style="background:#dc2626;color:#fff;font-weight:700;font-size:11px;padding:2px 8px;border-radius:999px;letter-spacing:.04em;">LIVE FOMC WATCH</span>
+    <span id="fomc-bar-text">Loading Dec 2026 FOMC market odds...</span>
+  </div>
+  <a href="/fomc" style="background:#2563eb;color:#fff;text-decoration:none;font-weight:600;padding:6px 14px;border-radius:6px;white-space:nowrap;">Open FOMC Policy Meter &rarr;</a>
+</div>
+<script>
+(async function(){
   try {
-    const r = await fetch('/api/fomc');
+    const r = await fetch("/api/fomc");
     const d = await r.json();
-    window._d = d;
-    $('st').textContent = d.error ? 'Error: ' + d.error : 'Live · Synced ' + (d.updated_at_utc ? new Date(d.updated_at_utc).toLocaleTimeString() : 'now');
-    const dec = d.dec_meeting;
-    if (dec) {
-      window._decScore = dec.score; window._decRate = dec.is_official ? 'Official' : '4.00–4.25% (Est)';
-      $('d-st').textContent = 'DEC 8–9, 2026 (FY27) · ' + dec.status.toUpperCase();
-      $('d-sc').textContent = dec.score.toFixed(1) + ' / 10'; $('d-bg').textContent = dec.label; $('d-sm').textContent = dec.summary;
-      setF('f-rate', dec.factors.rate_action); setF('f-vote', dec.factors.vote_unity);
-      setF('f-cuts', dec.factors.future_cuts); setF('f-hike', dec.factors.hike_risk);
-      setF('f-inf', dec.factors.inflation_view); setF('f-bs', dec.factors.balance_sheet);
-      renderStrip();
+    const cur = (d.fomc_odds || []).find(e => (e.event || "").includes("Dec")) || (d.fomc_odds || [])[0];
+    if (cur && cur.outcomes && cur.outcomes.length) {
+      const top = [...cur.outcomes].sort((a,b) => b.probability_pct - a.probability_pct)[0];
+      document.getElementById("fomc-bar-text").innerHTML = "<strong>" + cur.event + ":</strong> " + top.outcome + " (" + top.probability_pct.toFixed(1) + "% Polymarket)";
     }
-    renderMarkets(d.markets);
-    renderChart($('odds'), d.fomc_odds, 'No Polymarket data.');
-    renderChart($('kalshi'), d.kalshi_odds, 'No Kalshi data.');
-    const rEl = $('rss'); rEl.innerHTML = '';
-    (d.fed_releases || []).slice(0, 6).forEach(x => {
-      const row = mk('div', 'orow'), a = mk('a', '', x.title); a.href = x.link; a.target = '_blank';
-      const dt = mk('span', '', x.published.slice(0, 16)); dt.style.cssText = 'color:var(--mut);font-size:11px;margin-left:8px;white-space:nowrap';
-      row.append(a, dt); rEl.appendChild(row);
-    });
-  } catch (e) { $('st').textContent = 'Disconnected'; }
-}
+  } catch(e) {
+    document.getElementById("fomc-bar-text").textContent = "Dec 9, 2026 FOMC Decision Live Stream Ready";
+  }
+})();
+</script>
 
-if ($('hdr-logo')) $('hdr-logo').append(makeLogo('FED', true));
-if ($('poly-logo')) $('poly-logo').append(makeLogo('POLY', false));
-if ($('kalshi-logo')) $('kalshi-logo').append(makeLogo('KALSHI', false));
-if ($('fed-logo')) $('fed-logo').append(makeLogo('FED', false));
-renderStrip(); renderSel(); sync(); setInterval(sync, 5000);
+  <div class="container">
 
-</script></div></body></html>
+    <!-- ===================================================================== -->
+    <!-- TOP HEADER CARD WITH FINE-TUNED EAGLE & WOLF EMBLEM LOGO            -->
+    <!-- ===================================================================== -->
+    <header class="header-card">
+      <div class="header-top">
+        <div class="brand-block">
+          <!-- Fine-Tuned Metallic Circular Eagle & Wolf Emblem Logo (54x54px) -->
+          <div class="logo-badge" title="Eagle &amp; Wolf Trading Firm, LLC">
+            <svg width="48" height="48" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Eagle and Wolf Fine-Tuned Metallic Emblem">
+              <defs>
+                <linearGradient id="fineRim" x1="10" y1="8" x2="110" y2="112" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ffffff" />
+                  <stop offset="22%" stop-color="#cbd5e1" />
+                  <stop offset="48%" stop-color="#f8fafc" />
+                  <stop offset="75%" stop-color="#64748b" />
+                  <stop offset="100%" stop-color="#e2e8f0" />
+                </linearGradient>
+                <linearGradient id="fineEagle" x1="20" y1="16" x2="96" y2="60" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#e2e8f0" />
+                  <stop offset="35%" stop-color="#ffffff" />
+                  <stop offset="70%" stop-color="#94a3b8" />
+                  <stop offset="100%" stop-color="#f8fafc" />
+                </linearGradient>
+                <linearGradient id="fineWolf" x1="26" y1="42" x2="96" y2="108" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ffffff" />
+                  <stop offset="32%" stop-color="#94a3b8" />
+                  <stop offset="68%" stop-color="#cbd5e1" />
+                  <stop offset="100%" stop-color="#475569" />
+                </linearGradient>
+                <radialGradient id="fineCoreBg" cx="50%" cy="42%" r="58%">
+                  <stop offset="0%" stop-color="#222b3b" />
+                  <stop offset="65%" stop-color="#0d121b" />
+                  <stop offset="100%" stop-color="#07090e" />
+                </radialGradient>
+                <filter id="fineGlow" x="-12%" y="-12%" width="124%" height="124%">
+                  <feDropShadow dx="0" dy="1.8" stdDeviation="1.8" flood-color="#000000" flood-opacity="0.8" />
+                </filter>
+              </defs>
+
+              <!-- Outer Dark Medallion & Precision Compass/Grid Tick Marks -->
+              <circle cx="60" cy="60" r="56.5" fill="url(#fineCoreBg)" />
+              <g stroke="#2d3b52" stroke-width="1" opacity="0.7">
+                <line x1="60" y1="7" x2="60" y2="11" />
+                <line x1="60" y1="109" x2="60" y2="113" />
+                <line x1="7" y1="60" x2="11" y2="60" />
+                <line x1="109" y1="60" x2="113" y2="60" />
+                <path d="M15 41 H25 L31 35" />
+                <path d="M105 79 H93 L87 85" />
+                <circle cx="31" cy="35" r="1.4" fill="#64748b" />
+                <circle cx="87" cy="85" r="1.4" fill="#64748b" />
+              </g>
+
+              <!-- Fine-Tuned Brushed Silver Double Bezel -->
+              <circle cx="60" cy="60" r="54.5" stroke="url(#fineRim)" stroke-width="3.2" filter="url(#fineGlow)" />
+              <circle cx="60" cy="60" r="50.2" stroke="#475569" stroke-width="0.95" />
+
+              <!-- Upper Right: Sculpted Eagle Crest, Beak & Sharp Eye -->
+              <g filter="url(#fineGlow)">
+                <path d="M21 54 C23 30, 45 15, 73 18 C79 19, 84 21, 86 24.5 C80 25.5, 75 27.5, 72.5 30.5 C82.5 29.5, 92 32.5, 96 40 C97 43.5, 95.5 47.5, 92 49.5 C90 45, 86 43, 81 43 C77 43, 73 45, 70 48.5 L66.5 41.5 C61.5 43, 57 46, 53 50.5 L49.5 42.5 C41.5 47, 35.5 55.5, 32.5 65.5 C29.5 57, 29.5 47.5, 33.5 39.5 C27.5 44.5, 23.5 51, 21 58.5 Z" fill="url(#fineEagle)" />
+                <path d="M67.5 25.5 L77.5 28 L72 31 Z" fill="#090c12" />
+                <path d="M82 31.5 C89.5 31.5, 95.5 35.5, 96.5 42 C96.5 45, 94.5 48, 92 49.5 C92 44, 88 40.5, 82 40.5 Z" fill="url(#fineRim)" />
+                <circle cx="86.8" cy="35.2" r="1.35" fill="#090c12" />
+              </g>
+
+              <!-- Lower Center: Sculpted Wolf Profile Facing Left -->
+              <g filter="url(#fineGlow)">
+                <path d="M56 43.5 L63 54.5 L70.5 46.5 L72.5 59.5 C79.5 61.5, 86.5 66.5, 91.5 74 L84 73 C89 79, 93 86.5, 94 94.5 L86 89.5 C88 95.5, 87 101.5, 84 106.5 C81 99.5, 77 94.5, 72 91.5 C70.5 97.5, 66.5 103.5, 60.5 108.5 C61.5 101.5, 60.5 95.5, 57.5 90.5 C53.5 94.5, 50.5 99.5, 48.5 104.5 C46.5 97.5, 47.5 90.5, 50.5 84.5 C43.5 85.5, 36.5 83.5, 32.5 79 C37.5 79, 42.5 78, 46.5 76 C39.5 76, 32.5 74, 29.5 69 C29.5 66, 33.5 64, 38.5 62 L45.5 54.5 C47.5 50.5, 51 46.5, 56 43.5 Z" fill="url(#fineWolf)" />
+                <path d="M43.5 62.5 L51 60.5 L47.5 66 Z" fill="#090c12" />
+                <path d="M31.5 72.5 C36.5 73.5, 41.5 73.5, 46.5 72.5" stroke="#090c12" stroke-width="1.35" stroke-linecap="round" />
+              </g>
+
+              <!-- Crisp Metallic Rim Arc -->
+              <path d="M97.5 33 A49.5 49.5 0 0 1 88.5 96.5" stroke="url(#fineRim)" stroke-width="1.75" stroke-linecap="round" opacity="0.9" />
+            </svg>
+          </div>
+
+          <div class="brand-info">
+            <div class="brand-title-row">
+              <h1 class="brand-title">Eagle &amp; Wolf Trading Firm, LLC</h1>
+              <span class="strategy-pill">Institutional Strategy Command Center</span>
+            </div>
+            <p class="timestamp-line mono">
+              Sunday, December 6, 2026 &bull; 07:50 AM EST (12:50 UTC) &bull; Morpho JitoSOL-USDC Protocol
+            </p>
+          </div>
+        </div>
+
+        <div class="status-pills-row">
+          <span class="pill pill-red">
+            <span class="dot dot-red"></span>
+            MARKET CONDITION: EXTREME FEAR (6 / REBOUNDING)
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: LIVE MARKET TELEMETRY & LIQUIDATION HEATMAP LEVELS         -->
+    <!-- ===================================================================== -->
+    <section class="section-wrap" aria-labelledby="sec1-heading">
+      <div class="section-header">
+        <div class="section-title-row">
+          <span class="accent-bar"></span>
+          <h2 id="sec1-heading" class="section-title">1. LIVE MARKET TELEMETRY &amp; LIQUIDATION HEATMAP LEVELS</h2>
+        </div>
+        <p class="section-subtitle mono">Dec 6, 2026 &bull; Spot, Market Cap, 24H Volume, Supply &amp; Liquidity Sweep Matrix</p>
+      </div>
+
+      <div class="telemetry-grid">
+        <!-- CARD 1: BITCOIN (BTC) — NEON GREEN REBOUND CHART -->
+        <article class="telemetry-card">
+          <div>
+            <div class="card-top-row">
+              <div class="asset-id">
+                <!-- Official Bitcoin Logo Badge -->
+                <div class="coin-logo-wrap" title="Bitcoin (BTC)">
+                  <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Bitcoin Official Logo">
+                    <circle cx="20" cy="20" r="20" fill="#F7931A" />
+                    <path d="M27.3 17.6c.4-2.6-1.6-4-4.3-4.9l.9-3.5-2.1-.5-.9 3.4c-.6-.1-1.1-.3-1.7-.4l.9-3.4-2.1-.5-.9 3.5c-.5-.1-.9-.2-1.3-.3l0 0-2.9-.7-.6 2.3s1.6.4 1.6.4c.9.2 1 .8 1 1.2l-1 4.1c.1 0 .2.1.3.1l-.3-.1-1.4 5.7c-.1.3-.4.7-1 .5 0 0-1.6-.4-1.6-.4l-1.1 2.4 2.8.7c.5.1 1 .3 1.5.4l-.9 3.5 2.1.5.9-3.5c.6.2 1.2.3 1.7.4l-.9 3.5 2.1.5.9-3.5c3.7.7 6.5.4 7.7-3 1-2.8 0-4.4-2.1-5.4 1.5-.3 2.6-1.3 2.9-3.3zm-5.2 7.3c-.7 2.8-5.3 1.3-6.8.9l1.2-4.9c1.5.4 6.3 1.1 5.6 4zm.7-7.4c-.6 2.5-4.5 1.2-5.8.9l1.1-4.4c1.3.3 5.4 1 4.7 3.5z" fill="#FFFFFF" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="asset-name">Bitcoin (BTC)</h3>
+                  <p class="asset-meta mono">00:00 UTC: $43,041.70 &bull; Sweep Low: $40,782.00</p>
+                </div>
+              </div>
+              <span class="regime-tag tag-green mono">REBOUNDING /<br />+8.61% INTRADAY</span>
+            </div>
+
+            <div class="price-spark-row">
+              <div class="price-block">
+                <span class="big-price mono">$46,745.72</span>
+                <span class="price-change text-green mono">+8.61% Today (12:50 UTC)</span>
+              </div>
+              <!-- Small Neon Green Chart (Positive Intraday Rebound) -->
+              <div class="sparkline-box neon-green" title="Intraday Rebound Trend: Neon Green">
+                <span class="sparkline-label text-green mono">24H REBOUND</span>
+                <svg width="96" height="26" viewBox="0 0 96 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="BTC Neon Green Sparkline">
+                  <defs>
+                    <filter id="neonGreenGlow" x="-20%" y="-20%" width="140%" height="140%">
+                      <feGaussianBlur stdDeviation="1.4" result="blur" />
+                      <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  <polyline points="2,21 16,24 30,17 44,19 58,13 74,11 84,5 94,2" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#neonGreenGlow)" />
+                  <circle cx="94" cy="2" r="2.5" fill="#34d399" />
+                </svg>
+              </div>
+            </div>
+            <p class="price-subnote mono">00:00 UTC: $43,041.70 &bull; Rebounding From $40,782 Sweep</p>
+
+            <div class="market-stats-strip mono">
+              <div class="stat-cell">
+                <span class="stat-k">Market Cap</span>
+                <span class="stat-v">~$940.5B</span>
+              </div>
+              <div class="stat-cell">
+                <span class="stat-k">24H Volume</span>
+                <span class="stat-v">~$80.2B</span>
+              </div>
+              <div class="stat-cell">
+                <span class="stat-k">Supply</span>
+                <span class="stat-v">20.12M / 21M</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="ladder-divider"></div>
+            <div class="ladder-header">
+              <span class="ladder-title">LIQUIDATION HEATMAP LADDER</span>
+              <span class="ladder-prob mono">Reclaim Watch</span>
+            </div>
+            <div class="heatmap-split">
+              <div class="cluster-box">
+                <div class="cluster-label">ABOVE CLUSTERS</div>
+                <ul class="cluster-list mono">
+                  <li class="text-green">$48,822 <span class="cluster-caption">(Overhead Pocket)</span></li>
+                  <li>$49,539 <span class="cluster-caption">(Prior Sweep Magnet)</span></li>
+                  <li>$50,000</li>
+                </ul>
+              </div>
+              <div class="cluster-box magnet">
+                <div class="cluster-label">BELOW MAGNET ZONE</div>
+                <ul class="cluster-list mono">
+                  <li class="text-amber">$43,042 <div class="cluster-caption">Daily UTC Pivot</div></li>
+                  <li class="text-red">$40,782 / $40,000 <div class="cluster-caption">Sweep &amp; Psych Floor</div></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 2: SOLANA (SOL) — NEON GREEN REBOUND CHART -->
+        <article class="telemetry-card">
+          <div>
+            <div class="card-top-row">
+              <div class="asset-id">
+                <!-- Official Solana Logo Badge -->
+                <div class="coin-logo-wrap" title="Solana (SOL)">
+                  <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Solana Official Logo">
+                    <defs>
+                      <linearGradient id="solGrad" x1="6" y1="34" x2="34" y2="6" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#9945FF" />
+                        <stop offset="50%" stop-color="#19FB9B" />
+                        <stop offset="100%" stop-color="#00FFA3" />
+                      </linearGradient>
+                    </defs>
+                    <circle cx="20" cy="20" r="20" fill="#101522" stroke="#2c3852" stroke-width="1" />
+                    <path d="M11.5 25.6c.2-.2.5-.3.8-.3h16.9c.5 0 .7.6.4.9l-2.8 2.8c-.2.2-.5.3-.8.3H9.1c-.5 0-.7-.6-.4-.9l2.8-2.8z" fill="url(#solGrad)" />
+                    <path d="M11.5 11.1c.2-.2.5-.3.8-.3h16.9c.5 0 .7.6.4.9l-2.8 2.8c-.2.2-.5.3-.8.3H9.1c-.5 0-.7-.6-.4-.9l2.8-2.8z" fill="url(#solGrad)" />
+                    <path d="M26.8 18.3c-.2-.2-.5-.3-.8-.3H9.1c-.5 0-.7.6-.4.9l2.8 2.8c.2.2.5.3.8.3h16.9c.5 0 .7-.6.4-.9l-2.8-2.8z" fill="url(#solGrad)" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="asset-name">Solana (SOL)</h3>
+                  <p class="asset-meta mono">00:00 UTC: $56.55 &bull; 90D Low: $53.33</p>
+                </div>
+              </div>
+              <span class="regime-tag tag-green mono">REBOUND /<br />+8.46% TODAY</span>
+            </div>
+
+            <div class="price-spark-row">
+              <div class="price-block">
+                <span class="big-price mono">$61.33</span>
+                <span class="price-change text-green mono">+8.46% Today (12:50 UTC)</span>
+              </div>
+              <!-- Small Neon Green Chart (Positive Intraday Rebound) -->
+              <div class="sparkline-box neon-green" title="Intraday Rebound Trend: Neon Green">
+                <span class="sparkline-label text-green mono">24H REBOUND</span>
+                <svg width="96" height="26" viewBox="0 0 96 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="SOL Neon Green Sparkline">
+                  <polyline points="2,22 18,19 32,14 48,16 64,12 78,9 86,3 94,5" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#neonGreenGlow)" />
+                  <circle cx="94" cy="5" r="2.5" fill="#34d399" />
+                </svg>
+              </div>
+            </div>
+            <p class="price-subnote mono">00:00 UTC: $56.55 &bull; 90-Session Low: $53.33</p>
+
+            <div class="market-stats-strip mono">
+              <div class="stat-cell">
+                <span class="stat-k">Market Cap</span>
+                <span class="stat-v">~$36.37B</span>
+              </div>
+              <div class="stat-cell">
+                <span class="stat-k">24H Volume</span>
+                <span class="stat-v">~$9.00B</span>
+              </div>
+              <div class="stat-cell">
+                <span class="stat-k">Supply</span>
+                <span class="stat-v">593.06M SOL</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="ladder-divider"></div>
+            <div class="ladder-header">
+              <span class="ladder-title">ACCUMULATION &amp; EXIT LADDER</span>
+              <span class="ladder-prob text-indigo mono">68.45 SOL</span>
+            </div>
+            <div class="heatmap-split">
+              <div class="cluster-box">
+                <div class="cluster-label">STACK &amp; GUARDRAIL</div>
+                <ul class="cluster-list mono">
+                  <li>68.45 SOL Held <div class="cluster-caption">$65.85 &amp; $64.85 Fills</div></li>
+                  <li class="text-amber">No New Debt Below $64.85</li>
+                </ul>
+              </div>
+              <div class="cluster-box vault-highlight">
+                <div class="cluster-label">SWITCH TRIGGER</div>
+                <ul class="cluster-list mono">
+                  <li class="text-green">$115.00 SOL <div class="cluster-caption">4H/1D Close + RSI &gt; 50</div></li>
+                  <li class="text-green">Zero-Intervention Hold</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 3: JITOSOL & MORPHO VAULT — NEON RED DRAWDOWN / RETEST CHART -->
+        <article class="telemetry-card">
+          <div>
+            <div class="card-top-row">
+              <div class="asset-id">
+                <!-- Official Jito / JitoSOL Logo Badge -->
+                <div class="coin-logo-wrap" title="Jito Staked SOL (JitoSOL)">
+                  <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="JitoSOL Official Logo">
+                    <defs>
+                      <linearGradient id="jitoGrad" x1="6" y1="6" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#2EE59D" />
+                        <stop offset="100%" stop-color="#0EA5E9" />
+                      </linearGradient>
+                    </defs>
+                    <circle cx="20" cy="20" r="20" fill="#0D1924" stroke="#1E3A4C" stroke-width="1" />
+                    <path d="M23.5 10.5c1.8 0 3.2 1.4 3.2 3.2v12.6c0 1.8-1.4 3.2-3.2 3.2h-7c-1.8 0-3.2-1.4-3.2-3.2v-2.1h3.6v1.7c0 .3.2.5.5.5h5.8c.3 0 .5-.2.5-.5V14.1c0-.3-.2-.5-.5-.5h-5.8c-.3 0-.5.2-.5.5v1.7h-3.6v-2.1c0-1.8 1.4-3.2 3.2-3.2h7z" fill="url(#jitoGrad)" />
+                    <rect x="12" y="18.2" width="11" height="3.6" rx="1.8" fill="#2EE59D" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="asset-name">JitoSOL &amp; Morpho Vault</h3>
+                  <p class="asset-meta mono">429.82 JitoSOL &bull; $14,497.92 USDC Debt</p>
+                </div>
+              </div>
+              <span class="regime-tag tag-red mono">BELOW PRIOR CLOSE /<br />45.10% LTV</span>
+            </div>
+
+            <div class="price-spark-row">
+              <div class="price-block">
+                <span class="big-price mono">$74.79</span>
+                <span class="price-change text-red mono">-17.50% vs. $90.65 Prior</span>
+              </div>
+              <!-- Small Neon Red Chart (Below Prior Close / Weekly Pullback Condition) -->
+              <div class="sparkline-box neon-red" title="Weekly Pullback / Below Prior Close: Neon Red">
+                <span class="sparkline-label text-red mono">PULLBACK</span>
+                <svg width="96" height="26" viewBox="0 0 96 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="JitoSOL Neon Red Sparkline">
+                  <defs>
+                    <filter id="neonRedGlow" x="-20%" y="-20%" width="140%" height="140%">
+                      <feGaussianBlur stdDeviation="1.4" result="blur" />
+                      <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  <polyline points="2,3 18,5 32,7 48,11 64,23 78,18 86,21 94,19" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#neonRedGlow)" />
+                  <circle cx="94" cy="19" r="2.5" fill="#f87171" />
+                </svg>
+              </div>
+            </div>
+            <p class="price-subnote mono">Spot ~$74.79 &bull; 24H Range $68.93–$80.90 &bull; Floor $53.97</p>
+
+            <div class="market-stats-strip mono">
+              <div class="stat-cell">
+                <span class="stat-k">Market Cap</span>
+                <span class="stat-v">~$569.5M</span>
+              </div>
+              <div class="stat-cell">
+                <span class="stat-k">24H Volume</span>
+                <span class="stat-v">~$66.8M</span>
+              </div>
+              <div class="stat-cell">
+                <span class="stat-k">Supply</span>
+                <span class="stat-v">7.62M JitoSOL</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="ladder-divider"></div>
+            <div class="ladder-header">
+              <span class="ladder-title">VAULT MARGIN &amp; VA PENSION ANCHOR</span>
+              <span class="ladder-prob text-green mono">37x Covered</span>
+            </div>
+            <div class="heatmap-split">
+              <div class="cluster-box magnet">
+                <div class="cluster-label">LTV &amp; LIQ FLOOR</div>
+                <ul class="cluster-list mono">
+                  <li class="text-amber">45.10% vs. 62.5% Liq.</li>
+                  <li class="text-red">$53.97 JitoSOL Floor <div class="cluster-caption">12.68% Liq. Penalty</div></li>
+                </ul>
+              </div>
+              <div class="cluster-box vault-highlight">
+                <div class="cluster-label">VA PENSION SHIELD</div>
+                <ul class="cluster-list mono">
+                  <li class="text-green">9.59% APR (~$115.86/mo)</li>
+                  <li class="text-green">$4,291.06/mo Pension <div class="cluster-caption">Covered 37x (2.70%)</div></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: NEWS, FLOWS & SCHEDULED CATALYSTS                          -->
+    <!-- ===================================================================== -->
+    <section class="section-wrap" aria-labelledby="sec2-heading">
+      <div class="section-header">
+        <div class="section-title-row">
+          <span class="accent-bar red"></span>
+          <h2 id="sec2-heading" class="section-title">2. NEWS, FLOWS &amp; SCHEDULED CATALYSTS</h2>
+        </div>
+        <p class="section-subtitle mono">Dec 6, 2026 &bull; Overnight Tokenization Launch, Macro &amp; Risk Drivers</p>
+      </div>
+
+      <div class="panel-card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Catalyst / Flow Driver</th>
+                <th>Key Telemetry / Timing</th>
+                <th>Market &amp; Strategy Impact</th>
+                <th>Regime Tag</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="td-title">1. Overnight Tokenization &amp; Session Launch</td>
+                <td class="mono text-green">Sun, Dec 6, 2026 &bull; 9:00 PM EST (02:00 UTC)</td>
+                <td>Extended overnight session rollout and tokenized securities rails reinforce long-term on-chain adoption without overriding near-term BTC structure.</td>
+                <td><span class="badge-sm tag-green">RAIL CATALYST</span></td>
+              </tr>
+              <tr>
+                <td class="td-title">2. Extreme Fear &amp; Capitulation Rebound</td>
+                <td class="mono text-amber">Fear Index ~6–8 &bull; BTC $40,782 &rarr; $46,746</td>
+                <td>BTC bounced +8.61% and SOL +8.46% from their Dec 6 00:00 UTC opens following the $40,782 flush and multi-week extreme fear washout.</td>
+                <td><span class="badge-sm tag-amber">BOUNCE WATCH</span></td>
+              </tr>
+              <tr>
+                <td class="td-title">3. ETF Outflows &amp; Deleveraging Aftermath</td>
+                <td class="mono text-red">-$535.7M Dec 4 &bull; $3.5B–$4.34B Liquidations</td>
+                <td>Recent institutional ETF redemptions and derivatives deleveraging keep overhead supply heavy into resistance zones.</td>
+                <td><span class="badge-sm tag-red">SUPPLY OVERHANG</span></td>
+              </tr>
+              <tr>
+                <td class="td-title">4. Cryptography &amp; Early-Era Headlines</td>
+                <td class="mono text-amber">PQC / Security Warnings &bull; Early Miner Watch</td>
+                <td>Cryptography security headlines and whale-era chatter weighed on sentiment earlier this week; USD liquidity remains intact.</td>
+                <td><span class="badge-sm tag-amber">SENTIMENT WATCH</span></td>
+              </tr>
+              <tr>
+                <td class="td-title">5. FOMC Rate Decision</td>
+                <td class="mono text-amber">Wednesday, Dec 9, 2026 &bull; Macro Event</td>
+                <td>Upcoming FOMC interest-rate decision keeps pre-announcement volatility elevated across BTC, SOL, and yields.</td>
+                <td><span class="badge-sm tag-amber">FOMC WATCH</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: COLOR-CODED TRIPLE CHECKLISTS                              -->
+    <!-- ===================================================================== -->
+    <section class="section-wrap" aria-labelledby="sec3-heading">
+      <div class="section-header">
+        <div class="section-title-row">
+          <span class="accent-bar amber"></span>
+          <h2 id="sec3-heading" class="section-title">3. COLOR-CODED TRIPLE CHECKLISTS</h2>
+        </div>
+        <p class="section-subtitle mono">Dec 6, 2026 &bull; Regime Diagnostic &amp; Risk Defense Matrix</p>
+      </div>
+
+      <div class="checklist-grid">
+        <!-- A. BREAKOUT & RECOVERY CHECKLIST -->
+        <article class="chk-card">
+          <div class="chk-head">
+            <div>
+              <h3 class="chk-title">A. Breakout &amp; Recovery Checklist</h3>
+              <p class="chk-sub mono">Overall: 20% &bull; Early Rebound / Unconfirmed</p>
+            </div>
+            <span class="badge-sm tag-amber mono">20%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: 20%; background: var(--amber);"></div>
+          </div>
+          <div class="chk-items">
+            <div class="chk-item st-red">
+              <div class="chk-item-top">
+                <span class="chk-item-label">1. Overhead Resistance Reclaim</span>
+                <span class="badge-sm tag-red">Pending</span>
+              </div>
+              <p class="chk-item-desc mono">BTC below $48,822–$49,539 cluster; SOL below $115</p>
+            </div>
+            <div class="chk-item st-amber">
+              <div class="chk-item-top">
+                <span class="chk-item-label">2. Short Squeeze &amp; Bounce Follow-Through</span>
+                <span class="badge-sm tag-amber">In Progress</span>
+              </div>
+              <p class="chk-item-desc mono">BTC +8.61% to $46,746; SOL +8.46% to $61.33</p>
+            </div>
+            <div class="chk-item st-red">
+              <div class="chk-item-top">
+                <span class="chk-item-label">3. Momentum Reset (RSI &gt; 50)</span>
+                <span class="badge-sm tag-red">Not Confirmed</span>
+              </div>
+              <p class="chk-item-desc mono">Requires 4H/1D close + RSI &gt; 50 on trigger</p>
+            </div>
+            <div class="chk-item st-amber">
+              <div class="chk-item-top">
+                <span class="chk-item-label">4. Institutional Flow &amp; Dec 6 Rails</span>
+                <span class="badge-sm tag-amber">Mixed</span>
+              </div>
+              <p class="chk-item-desc mono">Dec 6 overnight launch positive; ETF flows watched</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- B. INVALIDATION / BOTTOMING CHECKLIST -->
+        <article class="chk-card">
+          <div class="chk-head">
+            <div>
+              <h3 class="chk-title">B. Invalidation / Bottoming Checklist</h3>
+              <p class="chk-sub mono">Overall: 35% &bull; Post-Sweep Stabilization</p>
+            </div>
+            <span class="badge-sm tag-amber mono">35%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: 35%; background: var(--amber);"></div>
+          </div>
+          <div class="chk-items">
+            <div class="chk-item st-amber">
+              <div class="chk-item-top">
+                <span class="chk-item-label">1. Sweep &amp; Higher-Low Formation</span>
+                <span class="badge-sm tag-amber">Testing</span>
+              </div>
+              <p class="chk-item-desc mono">Holding above $40,782 BTC &amp; $53.33 SOL lows</p>
+            </div>
+            <div class="chk-item st-green">
+              <div class="chk-item-top">
+                <span class="chk-item-label">2. Intraday Pivot Reclaim</span>
+                <span class="badge-sm tag-green">Reclaimed</span>
+              </div>
+              <p class="chk-item-desc mono">BTC &gt; $43,042 &amp; SOL &gt; $56.55 UTC opens</p>
+            </div>
+            <div class="chk-item st-red">
+              <div class="chk-item-top">
+                <span class="chk-item-label">3. Prior Swing High Break</span>
+                <span class="badge-sm tag-red">Pending</span>
+              </div>
+              <p class="chk-item-desc mono">Needs sustained break above $49,539 BTC</p>
+            </div>
+            <div class="chk-item st-amber">
+              <div class="chk-item-top">
+                <span class="chk-item-label">4. Sentiment Floor Hold</span>
+                <span class="badge-sm tag-amber">Extreme Fear (6)</span>
+              </div>
+              <p class="chk-item-desc mono">Deep fear reading; watch for base durability</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- C. LIQUIDATION CASCADE / DOWNTREND CHECKLIST -->
+        <article class="chk-card">
+          <div class="chk-head">
+            <div>
+              <h3 class="chk-title">C. Liquidation Cascade / Downtrend</h3>
+              <p class="chk-sub mono">Overall: 65% &bull; Leverage Purged / Vault Shielded</p>
+            </div>
+            <span class="badge-sm tag-green mono">65%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: 65%; background: var(--emerald);"></div>
+          </div>
+          <div class="chk-items">
+            <div class="chk-item st-green">
+              <div class="chk-item-top">
+                <span class="chk-item-label">1. Prior Leverage Flush</span>
+                <span class="badge-sm tag-green">Completed</span>
+              </div>
+              <p class="chk-item-desc mono">Recent flush cleared excess long leverage</p>
+            </div>
+            <div class="chk-item st-amber">
+              <div class="chk-item-top">
+                <span class="chk-item-label">2. Macro &amp; FOMC Volatility Risk</span>
+                <span class="badge-sm tag-amber">Dec 9 FOMC</span>
+              </div>
+              <p class="chk-item-desc mono">Watch $43,042 BTC &amp; $56.55 SOL if sellers return</p>
+            </div>
+            <div class="chk-item st-green">
+              <div class="chk-item-top">
+                <span class="chk-item-label">3. Vault Liquidation Cushion</span>
+                <span class="badge-sm tag-green">Protected</span>
+              </div>
+              <p class="chk-item-desc mono">45.10% LTV vs. 62.5% liq; $53.97 JitoSOL floor</p>
+            </div>
+            <div class="chk-item st-green">
+              <div class="chk-item-top">
+                <span class="chk-item-label">4. Cash-Flow &amp; Bridge Guardrail</span>
+                <span class="badge-sm tag-green">Locked</span>
+              </div>
+              <p class="chk-item-desc mono">$4,291.06/mo pension; bridge cap utilized; zero new debt</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: INTERACTIVE "WHAT-IF" VAULT & ACCUMULATION SIMULATOR       -->
+    <!-- ===================================================================== -->
+    <section class="section-wrap" aria-labelledby="sec4-heading">
+      <div class="section-header">
+        <div class="section-title-row">
+          <span class="accent-bar indigo"></span>
+          <h2 id="sec4-heading" class="section-title">4. INTERACTIVE "WHAT-IF" VAULT &amp; ACCUMULATION SIMULATOR</h2>
+        </div>
+        <p class="section-subtitle mono">Stress-Test JitoSOL Price, SOL Target &amp; USDC Debt Paydown (Zero-Intervention Guardrails)</p>
+      </div>
+
+      <div class="panel-card">
+        <!-- Quick Preset Scenario Buttons -->
+        <div class="preset-row" role="group" aria-label="Preset Stress Scenarios">
+          <button type="button" class="btn-preset active" data-jito="74.79" data-sol="61.33" data-pay="0">
+            Current Live ($74.79 JitoSOL)
+          </button>
+          <button type="button" class="btn-preset" data-jito="67.46" data-sol="51.50" data-pay="0">
+            LTV 50% Caution ($67.46)
+          </button>
+          <button type="button" class="btn-preset" data-jito="61.33" data-sol="46.80" data-pay="0">
+            LTV 55% Warning ($61.33)
+          </button>
+          <button type="button" class="btn-preset" data-jito="53.97" data-sol="41.20" data-pay="0">
+            Liq. Floor ($53.97)
+          </button>
+          <button type="button" class="btn-preset" data-jito="150.00" data-sol="115.00" data-pay="0">
+            SOL $115 Trigger ($150 JitoSOL)
+          </button>
+        </div>
+
+        <!-- 3 Interactive Range Sliders -->
+        <div class="sliders-grid">
+          <div class="slider-box">
+            <div class="slider-head">
+              <label for="jitoSlider" class="slider-label">Simulated JitoSOL Price</label>
+              <span id="jitoValLabel" class="slider-val mono">$74.79</span>
+            </div>
+            <input id="jitoSlider" type="range" min="45.00" max="160.00" step="0.25" value="74.79" />
+            <div class="slider-ticks mono">
+              <span>$45.00</span>
+              <span>$53.97 Liq</span>
+              <span>$160.00</span>
+            </div>
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-head">
+              <label for="solSlider" class="slider-label">Simulated SOL Spot Price</label>
+              <span id="solValLabel" class="slider-val text-indigo mono">$61.33</span>
+            </div>
+            <input id="solSlider" type="range" min="40.00" max="150.00" step="0.25" value="61.33" />
+            <div class="slider-ticks mono">
+              <span>$40.00</span>
+              <span>$115.00 Trigger</span>
+              <span>$150.00</span>
+            </div>
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-head">
+              <label for="paySlider" class="slider-label">Optional USDC Debt Paydown</label>
+              <span id="payValLabel" class="slider-val text-amber mono">$0.00</span>
+            </div>
+            <input id="paySlider" type="range" min="0" max="14497.92" step="100" value="0" />
+            <div class="slider-ticks mono">
+              <span>$0</span>
+              <span>$7,200</span>
+              <span>$14,497.92</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 Live Calculated Output Cards -->
+        <div class="outputs-grid">
+          <div class="out-card">
+            <span class="out-label">Collateral Value (429.82 JitoSOL)</span>
+            <div class="out-value-row">
+              <span id="outCollateral" class="out-value mono">$32,146.24</span>
+            </div>
+            <span id="outCollateralSub" class="out-sub mono">429.82 JitoSOL &times; $74.79</span>
+          </div>
+
+          <div class="out-card">
+            <span class="out-label">Net Vault Debt</span>
+            <div class="out-value-row">
+              <span id="outNetDebt" class="out-value mono">$14,497.92</span>
+            </div>
+            <span id="outNetDebtSub" class="out-sub mono">Base $14,497.92 &minus; $0.00 paydown</span>
+          </div>
+
+          <div class="out-card">
+            <span class="out-label">Simulated LTV % &amp; Status</span>
+            <div class="out-value-row">
+              <span id="outLtv" class="out-value mono">45.10%</span>
+              <span id="outLtvBadge" class="badge-sm tag-amber">Fair 45–55%</span>
+            </div>
+            <span class="out-sub mono">Max Protocol Liquidation LTV: 62.50%</span>
+          </div>
+
+          <div class="out-card">
+            <span class="out-label">Dynamic JitoSOL Liq. Price &amp; Cushion</span>
+            <div class="out-value-row">
+              <span id="outLiqPrice" class="out-value mono">$53.97</span>
+              <span id="outCushion" class="badge-sm tag-green mono">+27.84% Cushion</span>
+            </div>
+            <span id="outLiqSub" class="out-sub mono">Net Debt / (429.82 &times; 0.625)</span>
+          </div>
+
+          <div class="out-card">
+            <span class="out-label">Monthly Interest Drag (9.59% APR)</span>
+            <div class="out-value-row">
+              <span id="outInterest" class="out-value mono">$115.86 / mo</span>
+              <span id="outPensionPct" class="badge-sm tag-green mono">2.70% Pension</span>
+            </div>
+            <span class="out-sub mono">Anchored by $4,291.06/mo VA Pension</span>
+          </div>
+
+          <div class="out-card">
+            <span class="out-label">68.45 SOL Stack &amp; $115 Switch Trigger</span>
+            <div class="out-value-row">
+              <span id="outSolValue" class="out-value mono">$4,198.04</span>
+              <span id="outSolTriggerBadge" class="badge-sm tag-amber mono">+$53.67 to $115</span>
+            </div>
+            <span id="outSolSub" class="out-sub mono">+87.51% upside to $115.00 (4H/1D + RSI &gt; 50)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note mono">
+      Eagle &amp; Wolf Trading Firm, LLC &bull; Institutional Strategy Command Center &bull; Sunday, December 6, 2026 (12:50 UTC)
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      // Fixed Vault & Portfolio Constants
+      const COLLATERAL_JITOSOL = 429.82;
+      const BASE_DEBT_USDC = 14497.92;
+      const LIQ_LTV_RATIO = 0.625;
+      const APR_RATE = 0.0959;
+      const VA_PENSION = 4291.06;
+      const SOL_HELD = 68.45;
+      const SOL_TARGET = 115.00;
+
+      // DOM Elements
+      const jitoSlider = document.getElementById('jitoSlider');
+      const solSlider = document.getElementById('solSlider');
+      const paySlider = document.getElementById('paySlider');
+
+      const jitoValLabel = document.getElementById('jitoValLabel');
+      const solValLabel = document.getElementById('solValLabel');
+      const payValLabel = document.getElementById('payValLabel');
+
+      const outCollateral = document.getElementById('outCollateral');
+      const outCollateralSub = document.getElementById('outCollateralSub');
+      const outNetDebt = document.getElementById('outNetDebt');
+      const outNetDebtSub = document.getElementById('outNetDebtSub');
+      const outLtv = document.getElementById('outLtv');
+      const outLtvBadge = document.getElementById('outLtvBadge');
+      const outLiqPrice = document.getElementById('outLiqPrice');
+      const outCushion = document.getElementById('outCushion');
+      const outLiqSub = document.getElementById('outLiqSub');
+      const outInterest = document.getElementById('outInterest');
+      const outPensionPct = document.getElementById('outPensionPct');
+      const outSolValue = document.getElementById('outSolValue');
+      const outSolTriggerBadge = document.getElementById('outSolTriggerBadge');
+      const outSolSub = document.getElementById('outSolSub');
+
+      const presetButtons = document.querySelectorAll('.btn-preset');
+
+      function formatUSD(val) {
+        return '$' + val.toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function recalcSimulator() {
+        const jitoPrice = parseFloat(jitoSlider.value);
+        const solPrice = parseFloat(solSlider.value);
+        const paydown = Math.min(BASE_DEBT_USDC, Math.max(0, parseFloat(paySlider.value)));
+
+        // Slider value labels
+        jitoValLabel.textContent = formatUSD(jitoPrice);
+        solValLabel.textContent = formatUSD(solPrice);
+        payValLabel.textContent = formatUSD(paydown);
+
+        // Core Vault Math
+        const collateralVal = COLLATERAL_JITOSOL * jitoPrice;
+        const netDebt = Math.max(0, BASE_DEBT_USDC - paydown);
+        const ltvPct = collateralVal > 0 ? (netDebt / collateralVal) * 100 : 0;
+
+        // Dynamic Liquidation Price in JitoSOL: Net Debt / (429.82 * 0.625)
+        const dynLiqPrice = netDebt / (COLLATERAL_JITOSOL * LIQ_LTV_RATIO);
+        const cushionDollar = jitoPrice - dynLiqPrice;
+        const cushionPct = jitoPrice > 0 ? (cushionDollar / jitoPrice) * 100 : 0;
+
+        // Monthly Interest Drag at 9.59% APR
+        const monthlyInterest = (netDebt * APR_RATE) / 12;
+        const pensionPct = (monthlyInterest / VA_PENSION) * 100;
+
+        // 68.45 SOL Spot Value & Distance to $115.00 Switch Trigger
+        const solStackVal = SOL_HELD * solPrice;
+        const distDollar = SOL_TARGET - solPrice;
+        const distPct = solPrice > 0 ? (distDollar / solPrice) * 100 : 0;
+
+        // Render Collateral & Debt
+        outCollateral.textContent = formatUSD(collateralVal);
+        outCollateralSub.textContent = `429.82 JitoSOL × ${formatUSD(jitoPrice)}`;
+
+        outNetDebt.textContent = formatUSD(netDebt);
+        outNetDebtSub.textContent = `Base $14,497.92 − ${formatUSD(paydown)} paydown`;
+
+        // Render LTV & Status Badge
+        outLtv.textContent = ltvPct.toFixed(2) + '%';
+        if (netDebt === 0 || ltvPct < 45.0) {
+          outLtv.style.color = '#34d399';
+          outLtvBadge.className = 'badge-sm tag-green';
+          outLtvBadge.textContent = netDebt === 0 ? 'Debt-Free (0%)' : 'Healthy <45%';
+        } else if (ltvPct <= 55.0) {
+          outLtv.style.color = '#fbbf24';
+          outLtvBadge.className = 'badge-sm tag-amber';
+          outLtvBadge.textContent = 'Fair 45–55%';
+        } else if (ltvPct < 62.5) {
+          outLtv.style.color = '#f87171';
+          outLtvBadge.className = 'badge-sm tag-red';
+          outLtvBadge.textContent = 'Warning >55%';
+        } else {
+          outLtv.style.color = '#f87171';
+          outLtvBadge.className = 'badge-sm tag-red';
+          outLtvBadge.textContent = 'Liquidated >=62.5%';
+        }
+
+        // Render Dynamic Liquidation Price & Cushion
+        outLiqPrice.textContent = formatUSD(dynLiqPrice);
+        const cushionSign = cushionPct >= 0 ? '+' : '';
+        outCushion.textContent = `${cushionSign}${cushionPct.toFixed(2)}% Cushion`;
+        if (cushionPct >= 20) {
+          outCushion.className = 'badge-sm tag-green mono';
+        } else if (cushionPct > 0) {
+          outCushion.className = 'badge-sm tag-amber mono';
+        } else {
+          outCushion.className = 'badge-sm tag-red mono';
+        }
+        outLiqSub.textContent = `Dollar Buffer: ${cushionDollar >= 0 ? '+' : ''}${formatUSD(cushionDollar)} vs. Floor`;
+
+        // Render Monthly Interest & VA Pension %
+        outInterest.textContent = `${formatUSD(monthlyInterest)} / mo`;
+        outPensionPct.textContent = `${pensionPct.toFixed(2)}% Pension`;
+
+        // Render SOL Stack & $115 Switch Trigger
+        outSolValue.textContent = formatUSD(solStackVal);
+        if (solPrice >= SOL_TARGET) {
+          outSolTriggerBadge.className = 'badge-sm tag-green mono';
+          outSolTriggerBadge.textContent = 'TRIGGER ACTIVE ($115+)';
+          outSolSub.textContent = 'Confirm 4H/1D Close + RSI > 50 to execute repayment';
+        } else {
+          outSolTriggerBadge.className = 'badge-sm tag-amber mono';
+          outSolTriggerBadge.textContent = `+${formatUSD(distDollar)} to $115`;
+          outSolSub.textContent = `+${distPct.toFixed(2)}% upside to $115.00 (4H/1D + RSI > 50)`;
+        }
+      }
+
+      // Bind Slider Events
+      jitoSlider.addEventListener('input', () => {
+        clearPresetActive();
+        recalcSimulator();
+      });
+      solSlider.addEventListener('input', () => {
+        clearPresetActive();
+        recalcSimulator();
+      });
+      paySlider.addEventListener('input', () => {
+        clearPresetActive();
+        recalcSimulator();
+      });
+
+      function clearPresetActive() {
+        presetButtons.forEach((b) => b.classList.remove('active'));
+      }
+
+      // Bind Preset Buttons
+      presetButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          clearPresetActive();
+          btn.classList.add('active');
+          jitoSlider.value = btn.getAttribute('data-jito');
+          solSlider.value = btn.getAttribute('data-sol');
+          paySlider.value = btn.getAttribute('data-pay');
+          recalcSimulator();
+        });
+      });
+
+      // Initialize Simulator on Load
+      recalcSimulator();
+    })();
+  </script>
+</body>
+</html>
