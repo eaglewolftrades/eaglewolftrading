@@ -206,6 +206,14 @@ def serve_live_updater():
     with open("live_updater.js", "r", encoding="utf-8") as f:
         return _Resp(content=f.read(), media_type="application/javascript")
 
+
+from fastapi.responses import HTMLResponse as _HTMLResp
+
+@app.get("/fomc", response_class=_HTMLResp)
+def fomc_meter():
+    with open("fomc.html", "r", encoding="utf-8") as f:
+        return _HTMLResp(content=f.read())
+
 import time as _t
 from datetime import datetime as _d, timezone as _z
 
@@ -214,7 +222,7 @@ _CACHE_T = {"ts": 0, "data": None}
 @app.get("/api/telemetry")
 def api_telemetry():
     now = _t.time()
-    if _CACHE_T["data"] and now - _CACHE_T["ts"] < 10:
+    if _CACHE_T["data"] and now - _CACHE_T["ts"] < 12:
         out = dict(_CACHE_T["data"])
         out["age_sec"] = int(now - _CACHE_T["ts"])
         return out
@@ -222,13 +230,15 @@ def api_telemetry():
     btc = sol = jito = None
     src = []
     errs = []
+    hdrs = {"User-Agent": "Mozilla/5.0 (compatible; EagleWolfTrading/1.0)", "Accept": "application/json"}
 
+    # 1. Primary: CoinGecko (prices + 24h change + vol + mcap)
     try:
         r = requests.get(
             "https://api.coingecko.com/api/v3/simple/price",
             params={"ids": "bitcoin,solana,jito-staked-sol", "vs_currencies": "usd", "include_24hr_change": "true", "include_24hr_vol": "true", "include_market_cap": "true"},
-            headers={"User-Agent": "EagleWolfTrading/1.0"},
-            timeout=6,
+            headers=hdrs,
+            timeout=5,
         ).json()
         if r.get("bitcoin", {}).get("usd"):
             btc = {"price": float(r["bitcoin"]["usd"]), "chg_24h": round(float(r["bitcoin"].get("usd_24h_change") or 0), 2), "vol_24h": float(r["bitcoin"].get("usd_24h_vol") or 0), "mcap": float(r["bitcoin"].get("usd_market_cap") or 0)}
@@ -241,26 +251,60 @@ def api_telemetry():
     except Exception as e:
         errs.append("CG:" + str(e))
 
-    if not jito:
+    # 2. Cloud-Resilient Fallback: Kraken Public Ticker (never rate-limits Render IPs)
+    if not btc or not sol or not jito:
         try:
-            kr = requests.get("https://api.kraken.com/0/public/Ticker", params={"pair": "JITOSOLUSD"}, timeout=5).json()
-            pair_data = next(iter(kr.get("result", {}).values()), {})
-            p_val = float(next(iter(pair_data.get("c") or []), 0))
-            o_val = float(pair_data.get("o") or 0)
-            chg = round(((p_val - o_val) / o_val) * 100, 2) if o_val else 0.0
-            if p_val > 0:
-                jito = {"price": p_val, "chg_24h": chg, "vol_24h": 0.0, "mcap": 0.0}
+            kr = requests.get("https://api.kraken.com/0/public/Ticker", params={"pair": "XBTUSD,SOLUSD,JITOSOLUSD"}, headers=hdrs, timeout=5).json()
+            res = kr.get("result") or {}
+            for k_name, k_data in res.items():
+                p_val = float(next(iter(k_data.get("c") or []), 0))
+                o_val = float(k_data.get("o") or 0)
+                v_list = k_data.get("v") or []
+                v_24h = float(v_list[-1]) * p_val if v_list else 0.0
+                chg = round(((p_val - o_val) / o_val) * 100, 2) if o_val else 0.0
+                if p_val <= 0:
+                    continue
+                item = {"price": p_val, "chg_24h": chg, "vol_24h": v_24h, "mcap": 0.0}
+                if "XBT" in k_name and not btc:
+                    btc = item
+                elif "JITOSOL" in k_name and not jito:
+                    jito = item
+                elif "SOL" in k_name and "JITO" not in k_name and not sol:
+                    sol = item
+            if (btc or sol or jito) and "Kraken" not in src:
                 src.append("Kraken")
         except Exception as e:
             errs.append("KR:" + str(e))
+
+    # 3. Secondary Cloud Fallback: Coinbase Exchange Public Stats (BTC-USD & SOL-USD)
+    if not btc or not sol:
+        for pair, target in [("BTC-USD", "btc"), ("SOL-USD", "sol")]:
+            if (target == "btc" and btc) or (target == "sol" and sol):
+                continue
             try:
-                jr = requests.get("https://api.jup.ag/price/v2", params={"ids": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn"}, timeout=5).json()
-                p_val = float(jr.get("data", {}).get("J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn", {}).get("price") or 0)
+                cb = requests.get("https://api.exchange.coinbase.com/products/" + pair + "/stats", headers=hdrs, timeout=5).json()
+                p_val = float(cb.get("last") or 0)
+                o_val = float(cb.get("open") or 0)
+                v_val = float(cb.get("volume") or 0) * p_val
+                chg = round(((p_val - o_val) / o_val) * 100, 2) if o_val else 0.0
                 if p_val > 0:
-                    jito = {"price": p_val, "chg_24h": 0.0, "vol_24h": 0.0, "mcap": 0.0}
-                    src.append("Jupiter")
-            except Exception as e2:
-                errs.append("JUP:" + str(e2))
+                    item = {"price": p_val, "chg_24h": chg, "vol_24h": v_val, "mcap": 0.0}
+                    if target == "btc": btc = item
+                    if target == "sol": sol = item
+                    if "Coinbase" not in src: src.append("Coinbase")
+            except Exception as e:
+                errs.append("CB:" + str(e))
+
+    # 4. Tertiary JitoSOL Fallback: Jupiter Price API v2
+    if not jito:
+        try:
+            jr = requests.get("https://api.jup.ag/price/v2", params={"ids": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn"}, headers=hdrs, timeout=5).json()
+            p_val = float(jr.get("data", {}).get("J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn", {}).get("price") or 0)
+            if p_val > 0:
+                jito = {"price": p_val, "chg_24h": 0.0, "vol_24h": 0.0, "mcap": 0.0}
+                src.append("Jupiter")
+        except Exception as e:
+            errs.append("JUP:" + str(e))
 
     if btc and sol and jito:
         data = {"ok": True, "source": " + ".join(src), "fetched_at_utc": _d.now(_z.utc).isoformat(), "age_sec": 0, "btc": btc, "sol": sol, "jitosol": jito}
@@ -269,10 +313,3 @@ def api_telemetry():
         return data
 
     return {"ok": False, "error": "Feed unreachable", "details": errs}
-
-from fastapi.responses import HTMLResponse as _HTMLResp
-
-@app.get("/fomc", response_class=_HTMLResp)
-def fomc_meter():
-    with open("fomc.html", "r", encoding="utf-8") as f:
-        return _HTMLResp(content=f.read())
