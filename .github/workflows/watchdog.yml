@@ -1,4 +1,4 @@
-name: Eagle Wolf Playwright Watchdog & AI PR Healer
+name: Alpha AI — Autonomous Watchdog & Self-Healer
 
 on:
   schedule:
@@ -25,38 +25,37 @@ jobs:
           pip install requests playwright
           python -m playwright install --with-deps chromium
 
-      - name: Run Playwright Visual Watchdog
+      - name: Run Alpha AI Watchdog & Self-Healer
         id: watchdog
         continue-on-error: true
         run: |
-          python monitor_bot.py | tee watchdog_report.txt
+          python alpha_ai.py | tee watchdog_report.txt
           echo "EXIT_CODE=${PIPESTATUS[0]}" >> $GITHUB_OUTPUT
 
       - name: Commit Deterministic Auto-Fixes to Main
         if: steps.watchdog.outputs.EXIT_CODE == '2'
         run: |
-          git config user.name "EagleWolf Watchdog Bot"
-          git config user.email "41898282+github-actions[bot]@https://github.com"
-          git add index.html main.py live_updater.js
-          git commit -m "Auto-heal: fix live site discrepancies detected by Playwright watchdog"
+          git config user.name "Alpha AI"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html main.py live_updater.js alpha_ai.py monitor_bot.py ai_pr_healer.py
+          git commit -m "Alpha AI Auto-Fix: Resolve live discrepancies (Deterministic)"
           git push origin main
 
       - name: Generate AI Fix Branch & Open Pull Request
-        if: steps.watchdog.outputs.EXIT_CODE == '1'
+        if: steps.watchdog.outputs.EXIT_CODE == '3'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python ai_pr_healer.py
-          BRANCH="ai-fix-${GITHUB_RUN_ID}"
-          git config user.name "EagleWolf AI Healer"
-          git config user.email "41898282+github-actions[bot]@https://github.com"
+          BRANCH="alpha-ai-fix-${GITHUB_RUN_ID}"
+          git config user.name "Alpha AI"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$BRANCH"
-          git add main.py live_updater.js index.html
-          git commit -m "AI Auto-Fix: resolve live Playwright watchdog discrepancies"
+          git add main.py live_updater.js index.html alpha_ai.py
+          git commit -m "Alpha AI Auto-Fix: Resolve live discrepancies (AI Patch)"
           git push -u origin "$BRANCH"
           gh pr create \
-            --title "AI Auto-Fix: Resolve Live Site Discrepancies (#${GITHUB_RUN_ID})" \
+            --title "Alpha AI Auto-Fix: Resolve Live Discrepancies" \
             --body-file watchdog_report.txt \
             --base main \
             --head "$BRANCH"
