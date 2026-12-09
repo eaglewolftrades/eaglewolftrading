@@ -1,4 +1,4 @@
-name: Eagle Wolf Site Watchdog & Auto-Healer
+name: Eagle Wolf Playwright Visual Watchdog
 
 on:
   schedule:
@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 jobs:
-  audit-and-heal:
+  playwright-audit-and-heal:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,10 +19,12 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install dependencies
-        run: pip install requests
+      - name: Install Python & Playwright Dependencies
+        run: |
+          pip install requests playwright
+          python -m playwright install --with-deps chromium
 
-      - name: Run Watchdog Audit & Auto-Healer
+      - name: Run Playwright Visual Watchdog & Auto-Healer
         id: watchdog
         continue-on-error: true
         run: |
@@ -33,11 +35,11 @@ jobs:
         if: steps.watchdog.outputs.EXIT_CODE == '2'
         run: |
           git config user.name "EagleWolf Watchdog Bot"
-          git config user.email "watchdog-bot@https://github.com"
+          git config user.email "github-actions@https://github.com"
           git add index.html main.py live_updater.js
-          git commit -m "Auto-heal: fix live site discrepancies detected by watchdog"
+          git commit -m "Auto-heal: fix live site discrepancies detected by Playwright watchdog"
           git push origin main
 
-      - name: Fail Job if Unresolved Outage
+      - name: Fail Job if Unresolved Visual or API Issue
         if: steps.watchdog.outputs.EXIT_CODE == '1'
         run: exit 1
