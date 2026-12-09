@@ -12,10 +12,19 @@ GEMINI_URL = "https:" + S + S + "generativelanguage" + D + "googleapis" + D + "c
 ISSUES = []
 FIXES = []
 
+def wake_render():
+    for _ in range(3):
+        try:
+            r = requests.get(SITE_URL + "/api/telemetry", timeout=35)
+            if r.status_code == 200:
+                return
+        except Exception:
+            pass
+
 def check_endpoints():
     for ep, name in (("/api/telemetry", "Telemetry"), ("/api/catalysts", "Catalysts")):
         try:
-            r = requests.get(SITE_URL + ep, timeout=10)
+            r = requests.get(SITE_URL + ep, timeout=25)
             data = r.json() if r.status_code == 200 else {}
             if not data.get("ok"):
                 ISSUES.append(f"[Alpha AI] {name} API degraded: status={r.status_code}")
@@ -89,6 +98,7 @@ def ai_heal(report: str) -> bool:
 
 def run():
     print(f"[{datetime.now(timezone.utc).isoformat()}] [Alpha AI] Auditing {SITE_URL}...")
+    wake_render()
     check_endpoints()
     check_visual_dom()
     if not ISSUES:
