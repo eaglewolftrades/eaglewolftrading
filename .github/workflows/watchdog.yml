@@ -1,0 +1,43 @@
+name: Eagle Wolf Site Watchdog & Auto-Healer
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  audit-and-heal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run Watchdog Audit & Auto-Healer
+        id: watchdog
+        continue-on-error: true
+        run: |
+          python monitor_bot.py
+          echo "EXIT_CODE=$?" >> $GITHUB_OUTPUT
+
+      - name: Commit & Deploy Verified Auto-Fixes
+        if: steps.watchdog.outputs.EXIT_CODE == '2'
+        run: |
+          git config user.name "EagleWolf Watchdog Bot"
+          git config user.email "watchdog-bot@https://github.com"
+          git add index.html main.py live_updater.js
+          git commit -m "Auto-heal: fix live site discrepancies detected by watchdog"
+          git push origin main
+
+      - name: Fail Job if Unresolved Outage
+        if: steps.watchdog.outputs.EXIT_CODE == '1'
+        run: exit 1
