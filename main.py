@@ -188,3 +188,13 @@ from fastapi import Response
 @app.get("/favicon.ico", include_in_schema=False)
 async def favicon():
     return Response(content='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🦅</text></svg>', media_type="image/svg+xml")
+
+from fastapi import Request, Response
+
+@app.middleware("http")
+async def allow_head_requests(request: Request, call_next):
+    if request.method == "HEAD":
+        request.scope["method"] = "GET"
+        response = await call_next(request)
+        return Response(content=b"", status_code=response.status_code, headers=dict(response.headers))
+    return await call_next(request)
