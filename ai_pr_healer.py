@@ -6,7 +6,7 @@ import sys
 import requests
 
 D, S = chr(46), chr(47)
-GEMINI_BASE = "https:" + S + S + "generativelanguage" + D + "googleapis" + D + "com" + S + "v1beta" + S + "models" + S + "gemini-2.5-flash:generateContent"
+GEMINI_BASE = "https:" + S + S + "generativelanguage" + D + "googleapis" + D + "com" + S + "v1beta" + S + "models" + S + "gemini-3.5-flash-lite:generateContent"
 
 def generate_ai_patch(issues_text: str) -> bool:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
