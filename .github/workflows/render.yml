@@ -1,0 +1,12 @@
+name: Render CI Check
+on:
+  push:
+    branches: [ main ]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+    steps:
+      - name: Check Render Service Status
+        run: curl -fsS -H "Authorization: Bearer $RENDER_API_KEY" https://render.com | head -c 200
