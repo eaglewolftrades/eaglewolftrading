@@ -29,6 +29,7 @@
     const utc = now.toLocaleString("en-US", { timeZone: "UTC", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
     const ok = navigator.onLine && lastPriceSuccessMs > 0 && ((Date.now() - lastPriceSuccessMs) / 1000) <= 35;
     const clk = document.getElementById("ew-live-clock");
+    const fclk = document.getElementById("footer-live-clock"); if (fclk) fclk.textContent = est + " EST (" + utc + " UTC)";
     if (clk) clk.textContent = est + " EST (" + utc + " UTC) • Morpho JitoSOL-USDC Protocol • " + (ok ? "LIVE" : "OFFLINE");
     if (!navigator.onLine) { markPricesOffline("PRICES OFFLINE • BROWSER DISCONNECTED"); markCatOffline("CATALYSTS OFFLINE"); return; }
     if (lastPriceSuccessMs > 0) { const a = Math.floor((Date.now() - lastPriceSuccessMs) / 1000); a <= 35 ? setPill("ew-live-status-pill", "ew-live-dot", "ew-live-label", true, "LIVE PRICES (" + lastPriceSource + ") • Updated " + a + "s ago") : markPricesOffline("PRICES OFFLINE / STALE (" + a + "s)"); }
@@ -106,6 +107,7 @@
       const cm = document.getElementById("chk-momentum-live"), cl = document.getElementById("chk-ltv-live");
       if (cm) cm.textContent = "BTC " + fmtUSD(d.btc.price) + " (" + (d.btc.chg_24h >= 0 ? "+" : "") + d.btc.chg_24h.toFixed(2) + "%); SOL " + fmtUSD(d.sol.price);
       if (cl) cl.textContent = ltv.toFixed(2) + "% LTV vs. 62.50% liq; $53.97 JitoSOL floor";
+      const c3b = document.getElementById("card3-ltv-bullet"); if (c3b) c3b.textContent = ltv.toFixed(2) + "% vs. 62.50% Liq.";
       const p0 = document.querySelector(".btn-preset");
       if (p0) { p0.setAttribute("data-jito", d.jitosol.price.toFixed(2)); p0.setAttribute("data-sol", d.sol.price.toFixed(2)); p0.textContent = "Current Live (" + fmtUSD(d.jitosol.price) + " JitoSOL)"; }
       if (!userTouchedSliders) { const js = document.getElementById("jitoSlider"), ss = document.getElementById("solSlider"); if (js) { js.value = d.jitosol.price.toFixed(2); js.dispatchEvent(new Event("input")); } if (ss) { ss.value = d.sol.price.toFixed(2); ss.dispatchEvent(new Event("input")); } userTouchedSliders = false; }

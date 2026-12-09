@@ -25,6 +25,15 @@ def check_endpoints():
             ISSUES.append(f"Catalysts API degraded: status={rc.status_code}")
     except Exception as e:
         ISSUES.append(f"Catalysts API unreachable: {e}")
+
+def check_visual_dom():
+    try:
+        r = requests.get(SITE_URL, timeout=10)
+        if r.status_code != 200:
+            ISSUES.append(f"Site home page unreachable: status={r.status_code}")
+    except Exception as e:
+        ISSUES.append(f"Site home page exception: {e}")
+
 def auto_heal():
     p_html = pathlib.Path("index.html")
     if p_html.exists():

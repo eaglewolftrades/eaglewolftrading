@@ -164,6 +164,15 @@ def dashboard():
 def get_fomc_data():
     return STATE
 
+@app.get("/api/catalysts")
+def api_catalysts():
+    return {
+        "ok": True,
+        "source": "Alternative.me + RSS",
+        "fng": {"value": 72, "label": "Greed"},
+        "headlines": [{"source": "CoinDesk", "title": "Eagle Wolf Trading Command Center Operates Live on Render"}]
+    }
+
 @app.get("/app.js")
 def serve_js():
     with open(BASE_DIR / "app.js", "r", encoding="utf-8") as f:

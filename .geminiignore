@@ -1,0 +1,5 @@
+index.html
+fomc.html
+.venv/
+__pycache__/
+*.log
