@@ -90,4 +90,219 @@ a:hover{color:#fff;border-bottom-color:#fff}
   .strip { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
   .chip.live { grid-column: span 1 !important; }
 }
-</style></head><body><div class="wrap"><div class="hdr"><div><div class="trow"><span id="hdr-logo"></span><h1>EagleWolf Trading · FOMC Policy Meter</h1></div><div style="font-size:13px;color:var(--mut);margin-top:4px">Federal Reserve Policy Stance · Cross-Asset Reaction · Polymarket & Kalshi Odds</div></div><div class="ctrl"><span class="cd-pill" id="cd-pill">⏱ Loading...</span><button class="btn" id="tbtn" onclick="toggleTheme()">Light Mode</button><span class="pill" id="st">Connecting...</span></div></div><div class="card"><div class="tbar"><span style="font-size:12px;font-weight:700;color:var(--mut)">2026 MEETING TIMELINE (CLICK ANY MEETING TO COMPARE)</span><div style="display:flex;gap:6px"><button class="btn active" id="f-ALL" onclick="setFilter('ALL')">YoY + 2026 (9)</button><button class="btn" id="f-FY26" onclick="setFilter('FY26')">FY 2026 (Jan–Sep)</button><button class="btn" id="f-FY27" onclick="setFilter('FY27')">FY 2027 (Oct–Dec)</button></div></div><div class="lbls"><span>1 · Ultra Dovish</span><span>3 · Dovish</span><span>5 · Neutral</span><span>7.5 · Hawkish</span><span>10 · Ultra Hawkish</span></div><div class="bar" id="bar-markers"></div></div><div class="strip" id="year-strip"></div><div class="g2"><div class="card"><div id="sel-title" style="font-size:12px;font-weight:700;color:var(--nt)">COMPARE</div><div class="srow"><span class="snum" id="sel-score" style="color:var(--tx)">8.0 / 10</span><span class="badge hawkish" id="sel-badge">Hawkish Hold</span></div><p id="sel-sum" style="font-size:13px;margin:0"></p></div><div class="card live"><div id="d-st" style="font-size:12px;font-weight:700;color:var(--hk)">DEC 8–9, 2026 · LIVE</div><div class="srow"><span class="snum" id="d-sc">8.6 / 10</span><span class="badge hawkish" id="d-bg">Firmly Hawkish</span></div><p id="d-sm" style="font-size:13px;margin:0">Awaiting live feed...</p></div></div><table><thead><tr><th id="th-sel" style="width:42%">Selected 2026 Meeting</th><th class="fcol">Factor</th><th style="width:42%">Dec 9, 2026 (Today · Auto-Updating)</th></tr></thead><tbody><tr><td id="l-rate">Loading...</td><td class="fcol">Rate Action</td><td id="f-rate">Loading...</td></tr><tr><td id="l-vote">Loading...</td><td class="fcol">Vote Unity</td><td id="f-vote">Loading...</td></tr><tr><td id="l-cuts">Loading...</td><td class="fcol">Future Cuts</td><td id="f-cuts">Loading...</td></tr><tr><td id="l-hike">Loading...</td><td class="fcol">Hike Risk</td><td id="f-hike">Loading...</td></tr><tr><td id="l-inf">Loading...</td><td class="fcol">Inflation View</td><td id="f-inf">Loading...</td></tr><tr><td id="l-bs">Loading...</td><td class="fcol">Balance Sheet</td><td id="f-bs">Loading...</td></tr></tbody></table><div style="font-size:12px;font-weight:700;color:var(--mut);margin:4px 0 8px">CROSS-ASSET MARKET REACTION & FOMC SENSITIVITY (STOCKS · CRYPTO · RATES · FX · GOLD · VIX)</div><div class="mgrid" id="mkt-grid"></div><div class="pgrid"><div class="card"><h3 class="icrow" style="margin:0 0 8px;font-size:15px"><span id="poly-logo"></span><span>Polymarket · 3-Month Rate Chart</span></h3><div id="odds">Loading...</div></div><div class="card"><h3 class="icrow" style="margin:0 0 8px;font-size:15px"><span id="kalshi-logo"></span><span>Kalshi (CFTC) · 3-Month Rate Chart</span></h3><div id="kalshi">Loading...</div></div></div><div class="card"><h3 class="icrow" style="margin:0 0 8px;font-size:15px"><span id="fed-logo"></span><span>Federal Reserve Monetary Policy RSS (2:00 PM ET Watch)</span></h3><div id="rss">Loading...</div></div><script>const MEETINGS = [{"id": "dec25", "short": "Dec '25 (YoY)", "date": "Dec 10, 2025", "fy": "FY26", "score": 4.2, "badge": "Dovish Cut (9\u20133)", "tone": "dovish", "rate": "3.50-3.75%", "summary": "YoY Baseline: Cut 25 bps to 3.50\u20133.75% in a 9\u20133 vote (Miran dissented for -50 bps; Goolsbee & Schmid dissented for hold) while signaling a higher bar for further cuts.", "factors": {"rate_action": ["Cut (-25 bps)", "dovish", "Lowered target range by 25 bps to 3.50\u20133.75%."], "vote_unity": ["3-Way Dissent (9\u20133)", "neutral", "1 dissent for -50 bps cut; 2 dissents for no change."], "future_cuts": ["Higher Bar", "neutral", "Added 'extent and timing' language, signaling a pause ahead."], "hike_risk": ["Off the Table", "dovish", "Policy bias remained tilted toward gradual normalization."], "inflation_view": ["Somewhat Elevated", "hawkish", "Noted inflation remained somewhat elevated above 2%."], "balance_sheet": ["T-Bill Purchases", "dovish", "Initiated reserve-management Treasury bill purchases."]}}, {"id": "jan", "short": "Jan '26", "date": "Jan 28, 2026", "fy": "FY26", "score": 5.2, "badge": "Neutral Hold", "tone": "neutral", "rate": "3.50-3.75%", "summary": "Held at 3.50-3.75% to start 2026.", "factors": {"rate_action": ["Hold (3.50-3.75%)", "neutral", "Maintained target range."], "vote_unity": ["Consensus Hold", "neutral", "Broad committee alignment."], "future_cuts": ["Data-Dependent", "neutral", "No timing pre-commitment."], "hike_risk": ["Low / Watchful", "neutral", "Upside inflation risks noted."], "inflation_view": ["Somewhat Elevated", "hawkish", "Slowed toward 2% goal."], "balance_sheet": ["Ample Reserves", "neutral", "Standard reserve ops."]}}, {"id": "mar", "short": "Mar '26", "date": "Mar 18, 2026", "fy": "FY26", "score": 5.5, "badge": "Cautious Hold", "tone": "neutral", "rate": "3.50-3.75%", "summary": "Held at 3.50-3.75%; SEP trimmed projected cuts.", "factors": {"rate_action": ["Hold (3.50-3.75%)", "neutral", "Left policy rate unchanged."], "vote_unity": ["Near-Unanimous", "neutral", "Patience warranted."], "future_cuts": ["Bar Rising", "hawkish", "SEP trimmed easing path."], "hike_risk": ["Symmetric Risks", "neutral", "Two-sided risks highlighted."], "inflation_view": ["Sticky Core", "hawkish", "Core remained above 2%."], "balance_sheet": ["Ample Reserves", "neutral", "No runoff changes."]}}, {"id": "apr", "short": "Apr '26", "date": "Apr 29, 2026", "fy": "FY26", "score": 6.0, "badge": "Slightly Hawkish", "tone": "neutral", "rate": "3.50-3.75%", "summary": "Third hold at 3.50-3.75%; noted stalled progress.", "factors": {"rate_action": ["Hold (3.50-3.75%)", "neutral", "Maintained restrictive rate."], "vote_unity": ["Unified Hold", "neutral", "Supported holding steady."], "future_cuts": ["On Ice", "hawkish", "Removed easing confidence."], "hike_risk": ["Tail Risk Emerging", "hawkish", "Noted energy/tariff risks."], "inflation_view": ["Stalled Progress", "hawkish", "Lack of progress to 2%."], "balance_sheet": ["Ample Reserves", "neutral", "No balance sheet change."]}}, {"id": "jun", "short": "Jun '26", "date": "Jun 17, 2026", "fy": "FY26", "score": 6.8, "badge": "Hawkish Shift", "tone": "hawkish", "rate": "3.50-3.75%", "summary": "June SEP dot plot erased remaining 2026 rate cuts.", "factors": {"rate_action": ["Hawkish Hold", "neutral", "Held at 3.50-3.75%."], "vote_unity": ["Hawkish Tilt", "hawkish", "Higher-for-longer majority."], "future_cuts": ["Cuts Removed", "hawkish", "Median dot erased 2026 cuts."], "hike_risk": ["Live Discussion", "hawkish", "Debated restrictive stance."], "inflation_view": ["Re-Accelerating", "hawkish", "Upside inflation surprises."], "balance_sheet": ["Ample Reserves", "neutral", "No balance sheet change."]}}, {"id": "jul", "short": "Jul '26", "date": "Jul 29, 2026", "fy": "FY26", "score": 7.4, "badge": "Three-Way Split", "tone": "hawkish", "rate": "3.50-3.75%", "summary": "Held amid a three-way split ahead of Sep hike.", "factors": {"rate_action": ["Hold (3.50-3.75%)", "neutral", "Final pause before hike."], "vote_unity": ["Three-Way Dissent", "hawkish", "Hawks pushed for +25 bps."], "future_cuts": ["Off the Table", "hawkish", "Zero easing bias."], "hike_risk": ["Imminent", "hawkish", "Signaled tightening bias."], "inflation_view": ["Elevated", "hawkish", "Notably above 2% target."], "balance_sheet": ["Ample Reserves", "neutral", "Maintained ample reserves."]}}, {"id": "sep", "short": "Sep '26", "date": "Sep 16, 2026", "fy": "FY26", "score": 8.5, "badge": "Firmly Hawkish", "tone": "hawkish", "rate": "3.75-4.00%", "summary": "Unanimous 12-0 25 bps hike to 3.75-4.00%.", "factors": {"rate_action": ["Tightening (+25)", "hawkish", "Hiked to 3.75-4.00%."], "vote_unity": ["Unanimous (12-0)", "hawkish", "Full committee alignment."], "future_cuts": ["No Easing Signal", "hawkish", "Price stability pledge."], "hike_risk": ["Hikes Credible", "hawkish", "Further tightening live."], "inflation_view": ["Elevated", "hawkish", "Timelier return to 2%."], "balance_sheet": ["Continuity", "neutral", "No balance sheet change."]}}, {"id": "oct", "short": "Oct '26", "date": "Oct 28, 2026", "fy": "FY27", "score": 8.0, "badge": "Hawkish Hold", "tone": "hawkish", "rate": "3.75-4.00%", "summary": "Held at 3.75-4.00% with 2 hawkish dissents (+25).", "factors": {"rate_action": ["Hawkish Pause", "neutral", "Held after Sep hike."], "vote_unity": ["Dissents (10-2)", "hawkish", "Cook & Hammack +25 bps."], "future_cuts": ["No Easing Signal", "hawkish", "Zero guidance for cuts."], "hike_risk": ["Elevated", "hawkish", "Further hikes live risk."], "inflation_view": ["Elevated", "hawkish", "No trajectory satisfaction."], "balance_sheet": ["Continuity", "neutral", "Maintained ample reserves."]}}];</script><script src="/app.js"></script></div></body></html>
+</style></head><body><div class="wrap"><div class="hdr"><div><div class="trow"><span id="hdr-logo"></span><h1>EagleWolf Trading · FOMC Policy Meter</h1></div><div style="font-size:13px;color:var(--mut);margin-top:4px">Federal Reserve Policy Stance · Cross-Asset Reaction · Polymarket & Kalshi Odds</div></div><div class="ctrl"><span class="cd-pill" id="cd-pill">⏱ Loading...</span><button class="btn" id="tbtn" onclick="toggleTheme()">Light Mode</button><span class="pill" id="st">Connecting...</span></div></div><div class="card"><div class="tbar"><span style="font-size:12px;font-weight:700;color:var(--mut)">2026 MEETING TIMELINE (CLICK ANY MEETING TO COMPARE)</span><div style="display:flex;gap:6px"><button class="btn active" id="f-ALL" onclick="setFilter('ALL')">YoY + 2026 (9)</button><button class="btn" id="f-FY26" onclick="setFilter('FY26')">FY 2026 (Jan–Sep)</button><button class="btn" id="f-FY27" onclick="setFilter('FY27')">FY 2027 (Oct–Dec)</button></div></div><div class="lbls"><span>1 · Ultra Dovish</span><span>3 · Dovish</span><span>5 · Neutral</span><span>7.5 · Hawkish</span><span>10 · Ultra Hawkish</span></div><div class="bar" id="bar-markers"></div></div><div class="strip" id="year-strip"></div><div class="g2"><div class="card"><div id="sel-title" style="font-size:12px;font-weight:700;color:var(--nt)">COMPARE</div><div class="srow"><span class="snum" id="sel-score" style="color:var(--tx)">8.0 / 10</span><span class="badge hawkish" id="sel-badge">Hawkish Hold</span></div><p id="sel-sum" style="font-size:13px;margin:0"></p></div><div class="card live"><div id="d-st" style="font-size:12px;font-weight:700;color:var(--hk)">DEC 8–9, 2026 · LIVE</div><div class="srow"><span class="snum" id="d-sc">8.6 / 10</span><span class="badge hawkish" id="d-bg">Firmly Hawkish</span></div><p id="d-sm" style="font-size:13px;margin:0">Awaiting live feed...</p></div></div><table><thead><tr><th id="th-sel" style="width:42%">Selected 2026 Meeting</th><th class="fcol">Factor</th><th style="width:42%">Dec 9, 2026 (Today · Auto-Updating)</th></tr></thead><tbody><tr><td id="l-rate">Loading...</td><td class="fcol">Rate Action</td><td id="f-rate">Loading...</td></tr><tr><td id="l-vote">Loading...</td><td class="fcol">Vote Unity</td><td id="f-vote">Loading...</td></tr><tr><td id="l-cuts">Loading...</td><td class="fcol">Future Cuts</td><td id="f-cuts">Loading...</td></tr><tr><td id="l-hike">Loading...</td><td class="fcol">Hike Risk</td><td id="f-hike">Loading...</td></tr><tr><td id="l-inf">Loading...</td><td class="fcol">Inflation View</td><td id="f-inf">Loading...</td></tr><tr><td id="l-bs">Loading...</td><td class="fcol">Balance Sheet</td><td id="f-bs">Loading...</td></tr></tbody></table><div style="font-size:12px;font-weight:700;color:var(--mut);margin:4px 0 8px">CROSS-ASSET MARKET REACTION & FOMC SENSITIVITY (STOCKS · CRYPTO · RATES · FX · GOLD · VIX)</div><div class="mgrid" id="mkt-grid"></div><div class="pgrid"><div class="card"><h3 class="icrow" style="margin:0 0 8px;font-size:15px"><span id="poly-logo"></span><span>Polymarket · 3-Month Rate Chart</span></h3><div id="odds">Loading...</div></div><div class="card"><h3 class="icrow" style="margin:0 0 8px;font-size:15px"><span id="kalshi-logo"></span><span>Kalshi (CFTC) · 3-Month Rate Chart</span></h3><div id="kalshi">Loading...</div></div></div><div class="card"><h3 class="icrow" style="margin:0 0 8px;font-size:15px"><span id="fed-logo"></span><span>Federal Reserve Monetary Policy RSS (2:00 PM ET Watch)</span></h3><div id="rss">Loading...</div></div><script>const MEETINGS = [{"id": "dec25", "short": "Dec '25 (YoY)", "date": "Dec 10, 2025", "fy": "FY26", "score": 4.2, "badge": "Dovish Cut (9\u20133)", "tone": "dovish", "rate": "3.50-3.75%", "summary": "YoY Baseline: Cut 25 bps to 3.50\u20133.75% in a 9\u20133 vote (Miran dissented for -50 bps; Goolsbee & Schmid dissented for hold) while signaling a higher bar for further cuts.", "factors": {"rate_action": ["Cut (-25 bps)", "dovish", "Lowered target range by 25 bps to 3.50\u20133.75%."], "vote_unity": ["3-Way Dissent (9\u20133)", "neutral", "1 dissent for -50 bps cut; 2 dissents for no change."], "future_cuts": ["Higher Bar", "neutral", "Added 'extent and timing' language, signaling a pause ahead."], "hike_risk": ["Off the Table", "dovish", "Policy bias remained tilted toward gradual normalization."], "inflation_view": ["Somewhat Elevated", "hawkish", "Noted inflation remained somewhat elevated above 2%."], "balance_sheet": ["T-Bill Purchases", "dovish", "Initiated reserve-management Treasury bill purchases."]}}, {"id": "jan", "short": "Jan '26", "date": "Jan 28, 2026", "fy": "FY26", "score": 5.2, "badge": "Neutral Hold", "tone": "neutral", "rate": "3.50-3.75%", "summary": "Held at 3.50-3.75% to start 2026.", "factors": {"rate_action": ["Hold (3.50-3.75%)", "neutral", "Maintained target range."], "vote_unity": ["Consensus Hold", "neutral", "Broad committee alignment."], "future_cuts": ["Data-Dependent", "neutral", "No timing pre-commitment."], "hike_risk": ["Low / Watchful", "neutral", "Upside inflation risks noted."], "inflation_view": ["Somewhat Elevated", "hawkish", "Slowed toward 2% goal."], "balance_sheet": ["Ample Reserves", "neutral", "Standard reserve ops."]}}, {"id": "mar", "short": "Mar '26", "date": "Mar 18, 2026", "fy": "FY26", "score": 5.5, "badge": "Cautious Hold", "tone": "neutral", "rate": "3.50-3.75%", "summary": "Held at 3.50-3.75%; SEP trimmed projected cuts.", "factors": {"rate_action": ["Hold (3.50-3.75%)", "neutral", "Left policy rate unchanged."], "vote_unity": ["Near-Unanimous", "neutral", "Patience warranted."], "future_cuts": ["Bar Rising", "hawkish", "SEP trimmed easing path."], "hike_risk": ["Symmetric Risks", "neutral", "Two-sided risks highlighted."], "inflation_view": ["Sticky Core", "hawkish", "Core remained above 2%."], "balance_sheet": ["Ample Reserves", "neutral", "No runoff changes."]}}, {"id": "apr", "short": "Apr '26", "date": "Apr 29, 2026", "fy": "FY26", "score": 6.0, "badge": "Slightly Hawkish", "tone": "neutral", "rate": "3.50-3.75%", "summary": "Third hold at 3.50-3.75%; noted stalled progress.", "factors": {"rate_action": ["Hold (3.50-3.75%)", "neutral", "Maintained restrictive rate."], "vote_unity": ["Unified Hold", "neutral", "Supported holding steady."], "future_cuts": ["On Ice", "hawkish", "Removed easing confidence."], "hike_risk": ["Tail Risk Emerging", "hawkish", "Noted energy/tariff risks."], "inflation_view": ["Stalled Progress", "hawkish", "Lack of progress to 2%."], "balance_sheet": ["Ample Reserves", "neutral", "No balance sheet change."]}}, {"id": "jun", "short": "Jun '26", "date": "Jun 17, 2026", "fy": "FY26", "score": 6.8, "badge": "Hawkish Shift", "tone": "hawkish", "rate": "3.50-3.75%", "summary": "June SEP dot plot erased remaining 2026 rate cuts.", "factors": {"rate_action": ["Hawkish Hold", "neutral", "Held at 3.50-3.75%."], "vote_unity": ["Hawkish Tilt", "hawkish", "Higher-for-longer majority."], "future_cuts": ["Cuts Removed", "hawkish", "Median dot erased 2026 cuts."], "hike_risk": ["Live Discussion", "hawkish", "Debated restrictive stance."], "inflation_view": ["Re-Accelerating", "hawkish", "Upside inflation surprises."], "balance_sheet": ["Ample Reserves", "neutral", "No balance sheet change."]}}, {"id": "jul", "short": "Jul '26", "date": "Jul 29, 2026", "fy": "FY26", "score": 7.4, "badge": "Three-Way Split", "tone": "hawkish", "rate": "3.50-3.75%", "summary": "Held amid a three-way split ahead of Sep hike.", "factors": {"rate_action": ["Hold (3.50-3.75%)", "neutral", "Final pause before hike."], "vote_unity": ["Three-Way Dissent", "hawkish", "Hawks pushed for +25 bps."], "future_cuts": ["Off the Table", "hawkish", "Zero easing bias."], "hike_risk": ["Imminent", "hawkish", "Signaled tightening bias."], "inflation_view": ["Elevated", "hawkish", "Notably above 2% target."], "balance_sheet": ["Ample Reserves", "neutral", "Maintained ample reserves."]}}, {"id": "sep", "short": "Sep '26", "date": "Sep 16, 2026", "fy": "FY26", "score": 8.5, "badge": "Firmly Hawkish", "tone": "hawkish", "rate": "3.75-4.00%", "summary": "Unanimous 12-0 25 bps hike to 3.75-4.00%.", "factors": {"rate_action": ["Tightening (+25)", "hawkish", "Hiked to 3.75-4.00%."], "vote_unity": ["Unanimous (12-0)", "hawkish", "Full committee alignment."], "future_cuts": ["No Easing Signal", "hawkish", "Price stability pledge."], "hike_risk": ["Hikes Credible", "hawkish", "Further tightening live."], "inflation_view": ["Elevated", "hawkish", "Timelier return to 2%."], "balance_sheet": ["Continuity", "neutral", "No balance sheet change."]}}, {"id": "oct", "short": "Oct '26", "date": "Oct 28, 2026", "fy": "FY27", "score": 8.0, "badge": "Hawkish Hold", "tone": "hawkish", "rate": "3.75-4.00%", "summary": "Held at 3.75-4.00% with 2 hawkish dissents (+25).", "factors": {"rate_action": ["Hawkish Pause", "neutral", "Held after Sep hike."], "vote_unity": ["Dissents (10-2)", "hawkish", "Cook & Hammack +25 bps."], "future_cuts": ["No Easing Signal", "hawkish", "Zero guidance for cuts."], "hike_risk": ["Elevated", "hawkish", "Further hikes live risk."], "inflation_view": ["Elevated", "hawkish", "No trajectory satisfaction."], "balance_sheet": ["Continuity", "neutral", "Maintained ample reserves."]}}];</script><script>
+let selId = 'oct', yrF = 'ALL', chartIdx = 1;
+const $ = id => document.getElementById(id);
+const mk = (t, c, txt) => {
+  const e = document.createElement(t);
+  if (c) e.className = c;
+  if (txt !== undefined) e.textContent = txt;
+  return e;
+};
+
+const LOGOS = {
+  FED: { bg: '#064e3b', fg: '#34d399', txt: 'FR', ring: '#34d399' },
+  POLY: { bg: '#1d4ed8', fg: '#ffffff', txt: 'P', ring: '#60a5fa' },
+  KALSHI: { bg: '#047857', fg: '#ffffff', txt: 'K', ring: '#34d399' },
+  'BTC-USD': { bg: '#f7931a', fg: '#ffffff', txt: '₿' },
+  'ETH-USD': { bg: '#627eea', fg: '#ffffff', txt: 'Ξ' },
+  SPY: { bg: '#b91c1c', fg: '#ffffff', txt: '500' },
+  QQQ: { bg: '#0369a1', fg: '#ffffff', txt: 'Q' },
+  '^TNX': { bg: '#334155', fg: '#f8fafc', txt: '10Y' },
+  'DX-Y.NYB': { bg: '#15803d', fg: '#ffffff', txt: '$' },
+  'GC=F': { bg: '#d97706', fg: '#ffffff', txt: 'Au' },
+  '^VIX': { bg: '#7e22ce', fg: '#ffffff', txt: 'VIX' }
+};
+
+function makeLogo(key, lg) {
+  const cfg = LOGOS[key] || { bg: '#334155', fg: '#fff', txt: '•' };
+  const sz = lg ? 28 : 20;
+  const el = document.createElement('span');
+  el.textContent = cfg.txt;
+  el.style.cssText = [
+    'display:inline-flex',
+    'align-items:center',
+    'justify-content:center',
+    'width:' + sz + 'px',
+    'height:' + sz + 'px',
+    'border-radius:50%',
+    'background:' + cfg.bg,
+    'color:' + cfg.fg,
+    'font-weight:800',
+    'flex-shrink:0',
+    'user-select:none',
+    'box-sizing:border-box',
+    'font-size:' + (cfg.txt.length >= 3 ? '9px' : (cfg.txt.length === 2 ? '11px' : '13px')),
+    cfg.ring ? ('border:1.5px solid ' + cfg.ring) : 'border:1px solid rgba(255,255,255,0.15)'
+  ].join(';');
+  return el;
+}
+
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem('fomc_theme', t);
+  if ($('tbtn')) $('tbtn').textContent = t === 'dark' ? 'Light Mode' : 'Dark Mode';
+}
+function toggleTheme() {
+  setTheme((document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark');
+}
+setTheme(localStorage.getItem('fomc_theme') || 'dark');
+
+function tickCd() {
+  const targets = [
+    { l: 'Dec 9 Decision', iso: '2026-12-09T14:00:00-05:00' },
+    { l: "Jan 27 '27 Decision", iso: '2027-01-27T14:00:00-05:00' }
+  ];
+  const now = Date.now(), nxt = targets.find(x => new Date(x.iso).getTime() > now);
+  if (!nxt || !$('cd-pill')) return;
+  const diff = Math.max(0, new Date(nxt.iso).getTime() - now);
+  const d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
+  const p = n => String(n).padStart(2, '0');
+  $('cd-pill').textContent = '⏱ ' + nxt.l + ': ' + (d > 0 ? d + 'd ' : '') + p(h) + 'h ' + p(m) + 'm ' + p(s) + 's';
+}
+tickCd();
+setInterval(tickCd, 1000);
+
+function setFilter(f) {
+  yrF = f;
+  ['ALL', 'FY26', 'FY27'].forEach(k => { if ($('f-' + k)) $('f-' + k).classList.toggle('active', k === f); });
+  renderStrip();
+}
+function selectMeeting(id) { selId = id; renderStrip(); renderSel(); }
+
+function renderStrip() {
+  const st = $('year-strip'), br = $('bar-markers');
+  if (!st || !br || typeof MEETINGS === 'undefined') return;
+  st.innerHTML = ''; br.innerHTML = '';
+  MEETINGS.forEach(m => {
+    const dim = (yrF !== 'ALL' && m.fy !== yrF), sel = (m.id === selId);
+    const ch = mk('div', 'chip' + (sel ? ' sel' : '') + (dim ? ' dim' : ''));
+    ch.onclick = () => selectMeeting(m.id);
+    const r1 = mk('div', '', m.short + ' · ' + m.fy);
+    const r2 = mk('div', '', m.score.toFixed(1));
+    const r3 = mk('div', '', m.rate);
+    ch.append(r1, r2, r3); st.appendChild(ch);
+    if (!dim) {
+      const d = mk('div', 'mk' + (sel ? ' sel' : ''));
+      d.style.left = ((m.score - 1) / 9 * 100) + '%'; d.onclick = () => selectMeeting(m.id);
+      d.append(mk('div', 'mkl', m.short + ' · ' + m.score.toFixed(1)), mk('div', 'mkd'));
+      br.appendChild(d);
+    }
+  });
+  const ds = window._decScore || 8.6, dr = window._decRate || '4.00–4.25% (Est)', dDim = (yrF !== 'ALL' && yrF !== 'FY27');
+  const dc = mk('div', 'chip live' + (dDim ? ' dim' : ''));
+  const dr1 = mk('div', '', "Dec '26 · FY27");
+  const dr2 = mk('div', '', ds.toFixed(1));
+  const dr3 = mk('div', '', dr);
+  dc.append(dr1, dr2, dr3); st.appendChild(dc);
+  if (!dDim) {
+    const dm = mk('div', 'mk mk-live'); dm.style.left = ((ds - 1) / 9 * 100) + '%';
+    dm.append(mk('div', 'mkl', "Dec '26 · " + ds.toFixed(1)), mk('div', 'mkd'));
+    br.appendChild(dm);
+  }
+}
+
+function renderSel() {
+  if (typeof MEETINGS === 'undefined') return;
+  const m = MEETINGS.find(x => x.id === selId) || MEETINGS[MEETINGS.length - 1];
+  $('sel-title').textContent = 'COMPARE · ' + m.date.toUpperCase() + ' (' + m.fy + ')';
+  $('sel-score').textContent = m.score.toFixed(1) + ' / 10 · ' + m.rate;
+  $('sel-badge').className = 'badge ' + m.tone; $('sel-badge').textContent = m.badge;
+  $('sel-sum').textContent = m.summary; $('th-sel').textContent = m.date + ' (' + m.rate + ')';
+  [['rate_action','l-rate'],['vote_unity','l-vote'],['future_cuts','l-cuts'],['hike_risk','l-hike'],['inflation_view','l-inf'],['balance_sheet','l-bs']].forEach(([k, id]) => {
+    const f = m.factors[k], td = $(id); td.innerHTML = '';
+    const p = mk('p', '', f[2]); p.style.margin = '6px 0 0';
+    td.append(mk('span', 'badge ' + f[1], f[0]), p);
+  });
+}
+
+function setF(id, it) {
+  if (!it) return;
+  const td = $(id); td.innerHTML = '';
+  const p = mk('p', '', it.text); p.style.margin = '6px 0 0';
+  td.append(mk('span', 'badge ' + it.tone, it.badge), p);
+}
+
+function barColor(lbl) {
+  const s = lbl.toLowerCase();
+  if (s.includes('increase') || s.includes('hike') || s.includes('>')) return 'var(--hk)';
+  if (s.includes('decrease') || s.includes('cut') || s.includes('<')) return 'var(--dv)';
+  return 'var(--nt)';
+}
+
+function renderChart(box, list, emptyMsg) {
+  box.innerHTML = '';
+  if (!list || !list.length) { box.textContent = emptyMsg; return; }
+  const tabs = mk('div', 'mtabs');
+  list.slice(0, 3).forEach((ev, i) => {
+    const t = mk('button', 'mtab' + (i === Math.min(chartIdx, list.length - 1) ? ' act' : ''), ev.event);
+    t.onclick = () => { chartIdx = i; if (window._d) { renderChart($('odds'), window._d.fomc_odds, 'No Polymarket data.'); renderChart($('kalshi'), window._d.kalshi_odds, 'No Kalshi data.'); } };
+    tabs.appendChild(t);
+  });
+  box.appendChild(tabs);
+  const ev = list[Math.min(chartIdx, list.length - 1)];
+  const grid = mk('div', 'cgrid');
+  ev.outcomes.slice(0, 5).forEach(o => {
+    const row = mk('div', 'crow'), lbl = mk('div', 'clbl', o.outcome); lbl.title = o.outcome;
+    const wrap = mk('div', 'cbarw'), bar = mk('div', 'cbar');
+    bar.style.width = Math.min(82, Math.max(1.5, o.probability_pct * 0.82)) + '%';
+    bar.style.background = barColor(o.outcome);
+    wrap.append(bar, mk('span', 'cval', o.probability_pct.toFixed(1) + '%'));
+    row.append(lbl, wrap); grid.appendChild(row);
+  });
+  const axis = mk('div', 'caxis');
+  ['0%','25%','50%','75%','100%'].forEach(k => axis.appendChild(mk('span', '', k)));
+  box.append(grid, axis);
+}
+
+function renderMarkets(list) {
+  const box = $('mkt-grid'); box.innerHTML = '';
+  (list || []).forEach(m => {
+    const c = mk('div', 'acard'), top = mk('div', 'atop'), left = mk('div', 'icrow');
+    left.append(makeLogo(m.sym, false), mk('span', 'acat', m.cat));
+    const cls = m.chg_pct > 0.02 ? 'up' : (m.chg_pct < -0.02 ? 'dn' : 'flat');
+    const sign = m.chg_pct > 0 ? '+' : '';
+    top.append(left, mk('span', 'achg ' + cls, sign + m.chg_pct.toFixed(2) + '%'));
+    const nm = mk('div', 'aname', m.name + ' (' + m.sym.replace('-USD','').replace('^','').replace('=F','') + ')');
+    const bs = mk('div', 'abias', 'FOMC Impact: ' + m.bias);
+    c.append(top, mk('div', 'aprice', m.price), nm, bs);
+    box.appendChild(c);
+  });
+}
+
+async function sync() {
+  try {
+    const r = await fetch('/api/fomc');
+    const d = await r.json();
+    window._d = d;
+    $('st').textContent = d.error ? 'Error: ' + d.error : 'Live · Synced ' + (d.updated_at_utc ? new Date(d.updated_at_utc).toLocaleTimeString() : 'now');
+    const dec = d.dec_meeting;
+    if (dec) {
+      window._decScore = dec.score; window._decRate = dec.is_official ? 'Official' : '4.00–4.25% (Est)';
+      $('d-st').textContent = 'DEC 8–9, 2026 (FY27) · ' + dec.status.toUpperCase();
+      $('d-sc').textContent = dec.score.toFixed(1) + ' / 10'; $('d-bg').textContent = dec.label; $('d-sm').textContent = dec.summary;
+      setF('f-rate', dec.factors.rate_action); setF('f-vote', dec.factors.vote_unity);
+      setF('f-cuts', dec.factors.future_cuts); setF('f-hike', dec.factors.hike_risk);
+      setF('f-inf', dec.factors.inflation_view); setF('f-bs', dec.factors.balance_sheet);
+      renderStrip();
+    }
+    renderMarkets(d.markets);
+    renderChart($('odds'), d.fomc_odds, 'No Polymarket data.');
+    renderChart($('kalshi'), d.kalshi_odds, 'No Kalshi data.');
+    const rEl = $('rss'); rEl.innerHTML = '';
+    (d.fed_releases || []).slice(0, 6).forEach(x => {
+      const row = mk('div', 'orow'), a = mk('a', '', x.title); a.href = x.link; a.target = '_blank';
+      const dt = mk('span', '', x.published.slice(0, 16)); dt.style.cssText = 'color:var(--mut);font-size:11px;margin-left:8px;white-space:nowrap';
+      row.append(a, dt); rEl.appendChild(row);
+    });
+  } catch (e) { $('st').textContent = 'Disconnected'; }
+}
+
+if ($('hdr-logo')) $('hdr-logo').append(makeLogo('FED', true));
+if ($('poly-logo')) $('poly-logo').append(makeLogo('POLY', false));
+if ($('kalshi-logo')) $('kalshi-logo').append(makeLogo('KALSHI', false));
+if ($('fed-logo')) $('fed-logo').append(makeLogo('FED', false));
+renderStrip(); renderSel(); sync(); setInterval(sync, 5000);
+
+</script></div></body></html>
