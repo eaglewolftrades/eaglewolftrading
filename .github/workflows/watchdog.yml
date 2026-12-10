@@ -1,4 +1,4 @@
-name: Alpha AI — Autonomous Watchdog & Self-Healer
+name: Alpha AI — Autonomous Institutional Crypto Dashboard Designer & Site Reliability Architect
 
 on:
   schedule:
@@ -21,7 +21,7 @@ jobs:
         run: |
           pip install requests playwright
           python -m playwright install --with-deps chromium
-      - name: Run Alpha AI Visual & API Audit
+      - name: Run Alpha AI Institutional Audit & Design Check
         id: alpha
         continue-on-error: true
         env:
@@ -29,27 +29,27 @@ jobs:
         run: |
           python alpha_ai.py | tee watchdog_report.txt
           echo "EXIT_CODE=${PIPESTATUS[0]}" >> $GITHUB_OUTPUT
-      - name: Commit Deterministic Fixes to Main
+      - name: Commit Deterministic Design Fixes to Main
         if: steps.alpha.outputs.EXIT_CODE == '2'
         run: |
-          git config user.name "Alpha AI"
+          git config user.name "Alpha AI Architect"
           git config user.email "41898282+github-actions[bot]@https://github.com"
-          git add index.html main.py live_updater.js
-          git commit -m "Alpha AI Auto-Heal: fix live discrepancies"
+          git add index.html main.py live_updater.js GEMINI.md alpha_ai.py
+          git commit -m "Alpha AI Auto-Heal: institutional dashboard design & telemetry sync"
           git push origin main
-      - name: Open Alpha AI Repair PR
+      - name: Open Alpha AI Design Upgrade PR
         if: steps.alpha.outputs.EXIT_CODE == '3'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          BRANCH="alpha-ai-fix-${GITHUB_RUN_ID}"
-          git config user.name "Alpha AI"
+          BRANCH="alpha-ai-design-${GITHUB_RUN_ID}"
+          git config user.name "Alpha AI Architect"
           git config user.email "41898282+github-actions[bot]@https://github.com"
           git checkout -b "$BRANCH"
-          git add main.py live_updater.js index.html
-          git commit -m "Alpha AI Auto-Fix: resolve live discrepancies"
+          git add main.py live_updater.js index.html GEMINI.md alpha_ai.py
+          git commit -m "Alpha AI Design Upgrade: institutional expansion & UI optimization"
           git push -u origin "$BRANCH"
-          gh pr create --title "Alpha AI Auto-Fix (#${GITHUB_RUN_ID})" --body-file watchdog_report.txt --base main --head "$BRANCH"
+          gh pr create --title "Alpha AI Design Upgrade (#${GITHUB_RUN_ID})" --body-file watchdog_report.txt --base main --head "$BRANCH"
       - name: Fail on Unresolved Outage
         if: steps.alpha.outputs.EXIT_CODE == '1'
         run: exit 1

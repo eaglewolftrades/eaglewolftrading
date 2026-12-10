@@ -1,8 +1,14 @@
 # Eagle Wolf Institutional Strategy Command Center
 - **Production URL:** `https://onrender.com` (auto-deploys on push to `main`; wait 60s for Render build).
+- **Institutional Crypto Dashboard Design System:**
+  - **Color Palette:** Dark slate `#090c12` background with `#0f172a` surface containers, accented by emerald `#22c55e`, amber `#f59e0b`, and crimson `#ef4444`.
+  - **Typography & Numerals:** Monospace tabular numerals (`font-family: monospace; font-variant-numeric: tabular-nums;`) for all live prices, rates, LTV gauges, and countdown timers.
+  - **Real-Time Tickers & Telemetry:** WebSocket / REST live tickers polling CoinGecko + Kraken + Coinbase + Jupiter fallbacks with sub-35s latency tracking and dynamic health pills.
+  - **Multi-Asset Expansion:** Comprehensive institutional tracking spanning BTC, SOL, JitoSOL, ETH, SUI, LINK, USDC yields, perpetual funding rates, total DeFi TVL, and Morpho Vault LTV health gauges.
+  - **Zero Stale Dates:** Strictly forbids hardcoded or stale historical dates (e.g. Dec 4-6); all dates reflect live current session (December 2026).
 - **Architecture:**
-  - `main.py`: FastAPI backend serving `/`, `/fomc`, `/live_updater.js`, `/api/telemetry` (CoinGecko + Kraken + Coinbase + Jupiter fallbacks), `/api/catalysts` (Alternative.me F&G + Fed/CoinDesk RSS), and `Cache-Control: no-store` middleware.
-  - `index.html` & `live_updater.js`: Live EST/UTC ticking clock with 60s countdown (`#ew-live-clock`), top live/offline pill (`#ew-live-status-pill`), Section 2 live/offline pill (`#sec2-live-pill`), red `OFFLINE` fallbacks, and vertical-only responsive layout.
-  - `alpha_ai.py` ('Alpha AI — Autonomous Site Reliability & Self-Healing Agent'): Unified autonomous agent combining Playwright desktop+mobile visual audit (1440x900 + 390x844), API telemetry/catalysts health checks, deterministic auto-fixes (exit 2), and verified Gemini AI PR patches (`gemini-3.5-flash-lite`, exit 3). `monitor_bot.py` and `ai_pr_healer.py` act as thin backwards-compatible wrappers.
-  - `.github/workflows/watchdog.yml`: 15-minute scheduled workflow running Alpha AI (`Alpha AI — Autonomous Watchdog & Self-Healer`).
+  - `main.py`: FastAPI backend serving `/`, `/fomc`, `/live_updater.js`, `/api/telemetry` (CoinGecko + Kraken + Coinbase + Jupiter + DeFi fallbacks), `/api/catalysts` (Alternative.me F&G + Fed/CoinDesk RSS), and `Cache-Control: no-store` middleware.
+  - `index.html` & `live_updater.js`: Live EST/UTC ticking clock with 60s countdown (`#ew-live-clock`), top live/offline pill (`#ew-live-status-pill`), Section 2 live/offline pill (`#sec2-live-pill`), red `OFFLINE` fallbacks, multi-asset ticker tape, and vertical-only responsive layout.
+  - `alpha_ai.py` ('Alpha AI — Autonomous Institutional Crypto Dashboard Designer & Site Reliability Architect'): Unified autonomous agent combining Playwright desktop+mobile visual audit (1440x900 + 390x844), API telemetry/catalysts health checks, institutional UI completeness audits (ticker tape, multi-asset cards, live news feeds, zero horizontal scroll), deterministic auto-fixes (exit 2), and verified Gemini AI institutional design/fix PR patches (`gemini-3.5-flash-lite`, exit 3). `monitor_bot.py` and `ai_pr_healer.py` act as thin backwards-compatible wrappers.
+  - `.github/workflows/watchdog.yml`: 15-minute scheduled workflow running Alpha AI (`Alpha AI — Autonomous Institutional Crypto Dashboard Designer & Site Reliability Architect`).
 - **Guardrails:** Never leave stale Dec 4-6 dates or hardcoded prices; maintain vertical-only scrolling; validate syntax with `.venv/bin/python -m py_compile main.py alpha_ai.py monitor_bot.py ai_pr_healer.py` before committing.
