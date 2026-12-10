@@ -284,7 +284,7 @@ def api_telemetry():
     hdrs = {"User-Agent": "Mozilla/5.0 (compatible; EagleWolfTrading/1.0)", "Accept": "application/json"}
 
     try:
-        kr = requests.get("https://api.kraken.com/0/public/Ticker", params={"pair": "XBTUSD,ETHUSD,SOLUSD,JITOSOLUSD,SUIUSD,LINKUSD"}, headers=hdrs, timeout=5).json()
+        kr = requests.get("https://api.kraken.com/0/public/Ticker", params={"pair": "XBTUSD,ETHUSD,SOLUSD,SUIUSD,LINKUSD"}, headers=hdrs, timeout=5).json()
         for k_name, k_data in (kr.get("result") or {}).items():
             p_val = float(next(iter(k_data.get("c") or []), 0))
             o_val = float(k_data.get("o") or 0)
@@ -296,8 +296,7 @@ def api_telemetry():
             item = {"price": p_val, "chg_24h": chg, "vol_24h": v_24h, "mcap": 0.0}
             if "XBT" in k_name: assets["btc"] = item
             elif "ETH" in k_name: assets["eth"] = item
-            elif "JITOSOL" in k_name: assets["jitosol"] = item
-            elif "SOL" in k_name and "JITO" not in k_name: assets["sol"] = item
+            elif "SOL" in k_name: assets["sol"] = item
             elif "SUI" in k_name: assets["sui"] = item
             elif "LINK" in k_name: assets["link"] = item
         if any(assets.values()):
@@ -330,20 +329,10 @@ def api_telemetry():
                 else:
                     if row.get("usd_market_cap"): assets[k]["mcap"] = float(row["usd_market_cap"])
                     if row.get("usd_24h_vol") and not assets[k]["vol_24h"]: assets[k]["vol_24h"] = float(row["usd_24h_vol"])
-        if "CoinGecko" not in src and cg:
-            src.append("CoinGecko")
+        if "CoinGecko" in src or cg:
+            if "CoinGecko" not in src and cg: src.append("CoinGecko")
     except Exception:
         pass
-
-    if not assets["jitosol"]:
-        try:
-            jr = requests.get("https://api.jup.ag/price/v2", params={"ids": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn"}, headers=hdrs, timeout=4).json()
-            p_val = float(jr.get("data", {}).get("J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn", {}).get("price") or 0)
-            if p_val > 0:
-                assets["jitosol"] = {"price": p_val, "chg_24h": assets["sol"]["chg_24h"] if assets["sol"] else 0.0, "vol_24h": 0.0, "mcap": 0.0}
-                if "Jupiter" not in src: src.append("Jupiter")
-        except Exception:
-            pass
 
     if assets["sol"] and not assets["jitosol"]:
         s = assets["sol"]

@@ -939,16 +939,29 @@ th, td {
   }
 }
 </style>
+
 <style id="ew-center-theme">
-  body { text-align: center; }
-  .container, main, section.panel, header { max-width: 1280px; margin-left: auto !important; margin-right: auto !important; }
+  /* Centered Outer Command Shell & Hero Masthead */
+  body { text-align: left; font-variant-numeric: tabular-nums; }
+  .container, main, section.panel, header { max-width: 1320px; margin-left: auto !important; margin-right: auto !important; }
   #ew-inst-ticker, #live-fomc-bar { justify-content: center !important; text-align: center !important; }
-  h1, h2, h3, .subtitle, .section-sub, .price-subnote, footer { text-align: center !important; }
-  .panel > div:first-child { justify-content: center !important; text-align: center !important; flex-direction: column; align-items: center !important; }
-  .card-head, .stat-grid, .ladder-grid, .checklist-grid, .sim-grid { justify-content: center !important; text-align: center !important; }
-  .stat-box, .ladder-col, .sim-card { text-align: center !important; }
-  ul { display: inline-block; text-align: left; margin: 6px auto; }
-  table th, table td { text-align: center !important; }
+  header, header h1, header .subtitle, footer { text-align: center !important; }
+  #ew-live-status-pill { margin-left: auto !important; margin-right: auto !important; }
+
+  /* Centered Section Titles, Left-Aligned Cards, Checklists & Tables for Rapid Institutional Scanning */
+  section.panel > div:first-child { justify-content: space-between !important; text-align: left !important; flex-direction: row !important; align-items: center !important; }
+  .section-head, section > h2, section > .section-sub { text-align: center !important; }
+  .card, .stat-box, .ladder-col, .sim-card, .checklist-card { text-align: left !important; }
+  .card-head { justify-content: space-between !important; text-align: left !important; }
+  .stat-v, .big-price, .mono { font-variant-numeric: tabular-nums; }
+  ul { display: block; text-align: left; margin: 6px 0; padding-left: 18px; }
+  table { width: 100%; }
+  table th, table td { text-align: left !important; vertical-align: middle; }
+  #perps-tbody td:nth-child(2), #perps-tbody td:nth-child(3), #perps-tbody td:nth-child(4),
+  #sec1b-perps th:nth-child(2), #sec1b-perps th:nth-child(3), #sec1b-perps th:nth-child(4) { text-align: right !important; }
+  @media (max-width: 768px) {
+    section.panel > div:first-child { flex-direction: column !important; text-align: center !important; }
+  }
 </style>
 </head>
 <body>
