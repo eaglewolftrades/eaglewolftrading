@@ -26,6 +26,7 @@ jobs:
         continue-on-error: true
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          ALPHA_AI_MODEL: ${{ vars.ALPHA_AI_MODEL || 'openrouter/free' }}
         run: |
           python alpha_daemon.py | tee watchdog_report.txt
           echo "EXIT_CODE=${PIPESTATUS[0]}" >> $GITHUB_OUTPUT

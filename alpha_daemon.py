@@ -5,7 +5,7 @@ from alpha_ai import SITE_URL, ISSUES, FIXES, check_endpoints, check_visual_dom,
 
 D, S = chr(46), chr(47)
 OR_URL = "https:" + S + S + "openrouter" + D + "ai" + S + "api" + S + "v1" + S + "chat" + S + "completions"
-MODEL = os.environ.get("ALPHA_AI_MODEL", "qwen/qwen-2.5-coder-32b-instruct")
+MODEL = os.environ.get("ALPHA_AI_MODEL", "openrouter/free")
 
 def cloud_code_repair(report: str) -> bool:
     key = os.environ.get("OPENROUTER_API_KEY", "").strip()
