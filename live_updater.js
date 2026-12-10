@@ -96,6 +96,20 @@
       if (!d || !d.ok || !d.btc || !d.sol || !d.jitosol) { markPricesOffline("PRICES OFFLINE • FEED UNREACHABLE"); return; }
       const bp = Array.from(document.querySelectorAll(".big-price")), pc = Array.from(document.querySelectorAll(".price-change")), ps = Array.from(document.querySelectorAll(".price-subnote")), sv = Array.from(document.querySelectorAll(".stat-v")), rt = Array.from(document.querySelectorAll(".regime-tag"));
       bp.forEach(function (el) { el.style.color = ""; });
+      
+      function setTk(id, sym, obj) {
+        const el = document.getElementById(id);
+        if (!el || !obj || !obj.price) return;
+        const pos = (obj.chg_24h || 0) >= 0;
+        el.innerHTML = "<strong>" + sym + "</strong> " + fmtUSD(obj.price) + " <span style=\"color:" + (pos ? "#22c55e" : "#ef4444") + ";\">(" + (pos ? "+" : "") + Number(obj.chg_24h || 0).toFixed(2) + "%)</span>";
+      }
+      setTk("tk-btc", "BTC", d.btc);
+      setTk("tk-eth", "ETH", d.eth);
+      setTk("tk-sol", "SOL", d.sol);
+      setTk("tk-jito", "JitoSOL", d.jitosol);
+      setTk("tk-sui", "SUI", d.sui);
+      setTk("tk-link", "LINK", d.link);
+
       if (bp.at(0)) bp.at(0).textContent = fmtUSD(d.btc.price); setChg(pc.at(0), d.btc.chg_24h); if (ps.at(0)) ps.at(0).textContent = "Live Spot: " + fmtUSD(d.btc.price) + " • Sweep Floor: $40,782.00";
       const bMc = fmtCompact(d.btc.mcap); if (bMc && sv.at(0)) sv.at(0).textContent = bMc; const bVl = fmtCompact(d.btc.vol_24h); if (bVl && sv.at(1)) sv.at(1).textContent = bVl;
       if (bp.at(1)) bp.at(1).textContent = fmtUSD(d.sol.price); setChg(pc.at(1), d.sol.chg_24h); if (ps.at(1)) ps.at(1).textContent = "Live Spot: " + fmtUSD(d.sol.price) + " • 90-Session Low: $53.33";
