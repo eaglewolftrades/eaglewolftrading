@@ -357,3 +357,36 @@ async def disable_browser_cache(request: _Req, call_next):
         response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
         response.headers["Pragma"] = "no-cache"
     return response
+
+_CACHE_P = {"ts": 0, "data": None}
+
+@app.get("/api/perps")
+def api_perps():
+    now = _t.time()
+    if _CACHE_P["data"] and now - _CACHE_P["ts"] < 12:
+        return _CACHE_P["data"]
+    hdrs = {"User-Agent": "Mozilla/5.0 (compatible; EagleWolfTrading/1.0)", "Accept": "application/json"}
+    rows = []
+    sym_map = {"PF_XBTUSD": "BTC", "PF_ETHUSD": "ETH", "PF_SOLUSD": "SOL", "PF_SUIUSD": "SUI", "PF_LINKUSD": "LINK"}
+    try:
+        r = requests.get("https://futures.kraken.com/derivatives/api/v3/tickers", headers=hdrs, timeout=6).json()
+        for t in (r.get("tickers") or []):
+            sym_raw = t.get("symbol", "")
+            if sym_raw in sym_map:
+                mark = float(t.get("markPrice") or t.get("last") or 0)
+                bid = float(t.get("bid") or mark)
+                ask = float(t.get("ask") or mark)
+                oi = float(t.get("openInterest") or 0) * mark
+                fr = float(t.get("fundingRate") or 0) * 100
+                spread_bps = round(((ask - bid) / mark) * 10000, 2) if mark > 0 else 0.0
+                rows.append({"asset": sym_map[sym_raw], "mark": mark, "funding_pct": round(fr, 4), "oi_usd": oi, "bid": bid, "ask": ask, "spread_bps": spread_bps})
+    except Exception:
+        pass
+    if rows:
+        order = {"BTC": 0, "ETH": 1, "SOL": 2, "SUI": 3, "LINK": 4}
+        rows.sort(key=lambda x: order.get(x["asset"], 9))
+        out = {"ok": True, "source": "Kraken Futures", "fetched_at_utc": _d.now(_z.utc).isoformat(), "perps": rows}
+        _CACHE_P["ts"] = now
+        _CACHE_P["data"] = out
+        return out
+    return {"ok": False, "perps": []}

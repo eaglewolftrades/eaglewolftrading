@@ -1297,7 +1297,7 @@ th, td {
           <div>
             <div class="ladder-divider"></div>
             <div class="ladder-header">
-              <span class="ladder-title">VAULT MARGIN &amp; VA PENSION ANCHOR</span>
+              <span class="ladder-title"><div id="morpho-ltv-gauge" style="margin:10px 0 12px;padding:10px;background:#090d16;border:1px solid #1e293b;border-radius:8px;"><div style="display:flex;justify-content:space-between;font-size:11px;font-family:monospace;color:#94a3b8;margin-bottom:5px;"><span>MORPHO LTV HEALTH</span><span id="morpho-gauge-label" style="color:#22c55e;font-weight:700;">Syncing LTV...</span></div><svg viewBox="0 0 300 18" width="100%" height="18" style="display:block;border-radius:4px;overflow:hidden;"><rect x="0" y="0" width="300" height="18" fill="#1e293b"/><rect id="morpho-gauge-fill" x="0" y="0" width="135" height="18" fill="#22c55e"/><line x1="240" y1="0" x2="240" y2="18" stroke="#f59e0b" stroke-width="2"/><line x1="264" y1="0" x2="264" y2="18" stroke="#f97316" stroke-width="2"/><line x1="298" y1="0" x2="298" y2="18" stroke="#ef4444" stroke-width="3"/></svg><div style="display:flex;justify-content:space-between;font-size:10px;font-family:monospace;color:#64748b;margin-top:4px;"><span>0% Safe</span><span style="color:#f59e0b;">50% Caution</span><span style="color:#ef4444;">62.5% Liq</span></div></div>VAULT MARGIN &amp; VA PENSION ANCHOR</span>
               <span class="ladder-prob text-green mono">37x Covered</span>
             </div>
             <div class="heatmap-split">
@@ -1324,7 +1324,28 @@ th, td {
     <!-- ===================================================================== -->
     <!-- SECTION 2: NEWS, FLOWS & SCHEDULED CATALYSTS                          -->
     <!-- ===================================================================== -->
-    <section class="section-wrap" aria-labelledby="sec2-heading">
+    
+<section id="sec1b-perps" class="panel" style="margin-top:22px;">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+    <div>
+      <h2 style="margin:0;font-size:16px;letter-spacing:0.04em;color:#f8fafc;">1B. INSTITUTIONAL DERIVATIVES, FUNDING RATES &amp; ORDERBOOK DEPTH</h2>
+      <div style="font-size:12px;color:#94a3b8;">Live Perpetual Funding (1H/8H), Open Interest &amp; Top-of-Book Bid/Ask Spread Matrix</div>
+    </div>
+    <span id="perps-live-pill" class="regime-tag tag-indigo mono">PERPS: SYNCING...</span>
+  </div>
+  <div style="overflow-x:auto;">
+    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+      <thead><tr style="border-bottom:1px solid #1e293b;color:#94a3b8;text-align:left;">
+        <th style="padding:8px;">Asset</th><th style="padding:8px;">Mark Price</th><th style="padding:8px;">Funding Rate</th><th style="padding:8px;">Open Interest</th><th style="padding:8px;">Bid / Ask Depth &amp; Spread</th>
+      </tr></thead>
+      <tbody id="perps-tbody">
+        <tr><td colspan="5" style="padding:10px;color:#94a3b8;" class="mono">Syncing live perpetual funding &amp; orderbook depth...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section-wrap" aria-labelledby="sec2-heading">
       <div class="section-header">
         <div class="section-title-row">
           <span class="accent-bar red"></span>
