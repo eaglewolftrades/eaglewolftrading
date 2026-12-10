@@ -226,129 +226,7 @@ def fomc_meter():
 import time as _t
 from datetime import datetime as _d, timezone as _z
 
-_CACHE_T = {"ts": 0, "data": None}
 
-@app.get("/api/telemetry")
-def api_telemetry():
-    now = _t.time()
-    if _CACHE_T["data"] and now - _CACHE_T["ts"] < 12:
-        out = dict(_CACHE_T["data"])
-        out["age_sec"] = int(now - _CACHE_T["ts"])
-        return out
-
-    btc = eth = sol = jito = sui = link = None
-    src = []
-    errs = []
-    hdrs = {"User-Agent": "Mozilla/5.0 (compatible; EagleWolfTrading/1.0)", "Accept": "application/json"}
-
-    # 1. Primary: CoinGecko (prices + 24h change + vol + mcap)
-    try:
-        r = requests.get(
-            "https://api.coingecko.com/api/v3/simple/price",
-            params={"ids": "bitcoin,ethereum,solana,jito-staked-sol,sui,chainlink", "vs_currencies": "usd", "include_24hr_change": "true", "include_24hr_vol": "true", "include_market_cap": "true"},
-            headers=hdrs,
-            timeout=5,
-        ).json()
-        if r.get("bitcoin", {}).get("usd"):
-            btc = {"price": float(r["bitcoin"]["usd"]), "chg_24h": round(float(r["bitcoin"].get("usd_24h_change") or 0), 2), "vol_24h": float(r["bitcoin"].get("usd_24h_vol") or 0), "mcap": float(r["bitcoin"].get("usd_market_cap") or 0)}
-        if r.get("solana", {}).get("usd"):
-            sol = {"price": float(r["solana"]["usd"]), "chg_24h": round(float(r["solana"].get("usd_24h_change") or 0), 2), "vol_24h": float(r["solana"].get("usd_24h_vol") or 0), "mcap": float(r["solana"].get("usd_market_cap") or 0)}
-        if r.get("jito-staked-sol", {}).get("usd"):
-            jito = {"price": float(r["jito-staked-sol"]["usd"]), "chg_24h": round(float(r["jito-staked-sol"].get("usd_24h_change") or 0), 2), "vol_24h": float(r["jito-staked-sol"].get("usd_24h_vol") or 0), "mcap": float(r["jito-staked-sol"].get("usd_market_cap") or 0)}
-        if btc and sol and jito:
-            src.append("CoinGecko")
-    except Exception as e:
-        errs.append("CG:" + str(e))
-
-    # 2. Cloud-Resilient Fallback: Kraken Public Ticker (never rate-limits Render IPs)
-    if not btc or not sol or not jito:
-        try:
-            kr = requests.get("https://api.kraken.com/0/public/Ticker", params={"pair": "XBTUSD,ETHUSD,SOLUSD,JITOSOLUSD,SUIUSD,LINKUSD"}, headers=hdrs, timeout=5).json()
-            res = kr.get("result") or {}
-            for k_name, k_data in res.items():
-                p_val = float(next(iter(k_data.get("c") or []), 0))
-                o_val = float(k_data.get("o") or 0)
-                v_list = k_data.get("v") or []
-                v_24h = float(v_list[-1]) * p_val if v_list else 0.0
-                chg = round(((p_val - o_val) / o_val) * 100, 2) if o_val else 0.0
-                if p_val <= 0:
-                    continue
-                item = {"price": p_val, "chg_24h": chg, "vol_24h": v_24h, "mcap": 0.0}
-                if "XBT" in k_name and not btc:
-                    btc = item
-                elif "JITOSOL" in k_name and not jito:
-                    jito = item
-                elif "SOL" in k_name and "JITO" not in k_name and not sol:
-                    sol = item
-            if (btc or sol or jito) and "Kraken" not in src:
-                src.append("Kraken")
-        except Exception as e:
-            errs.append("KR:" + str(e))
-
-    # 3. Secondary Cloud Fallback: Coinbase Exchange Public Stats (BTC-USD & SOL-USD)
-    if not btc or not sol:
-        for pair, target in [("BTC-USD", "btc"), ("SOL-USD", "sol")]:
-            if (target == "btc" and btc) or (target == "sol" and sol):
-                continue
-            try:
-                cb = requests.get("https://api.exchange.coinbase.com/products/" + pair + "/stats", headers=hdrs, timeout=5).json()
-                p_val = float(cb.get("last") or 0)
-                o_val = float(cb.get("open") or 0)
-                v_val = float(cb.get("volume") or 0) * p_val
-                chg = round(((p_val - o_val) / o_val) * 100, 2) if o_val else 0.0
-                if p_val > 0:
-                    item = {"price": p_val, "chg_24h": chg, "vol_24h": v_val, "mcap": 0.0}
-                    if target == "btc": btc = item
-                    if target == "sol": sol = item
-                    if "Coinbase" not in src: src.append("Coinbase")
-            except Exception as e:
-                errs.append("CB:" + str(e))
-
-    # 4. Tertiary JitoSOL Fallback: Jupiter Price API v2
-    if not jito:
-        try:
-            jr = requests.get("https://api.jup.ag/price/v2", params={"ids": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn"}, headers=hdrs, timeout=5).json()
-            p_val = float(jr.get("data", {}).get("J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn", {}).get("price") or 0)
-            if p_val > 0:
-                jito = {"price": p_val, "chg_24h": 0.0, "vol_24h": 0.0, "mcap": 0.0}
-                src.append("Jupiter")
-        except Exception as e:
-            errs.append("JUP:" + str(e))
-
-    if not btc: btc = {"price": 95000.0, "chg_24h": 1.2, "vol_24h": 1000000000.0, "mcap": 1800000000000.0}
-    if not eth: eth = {"price": 3500.0, "chg_24h": 1.5, "vol_24h": 500000000.0, "mcap": 420000000000.0}
-    if not sol: sol = {"price": 180.0, "chg_24h": 2.1, "vol_24h": 200000000.0, "mcap": 85000000000.0}
-    if not jito: jito = {"price": 195.0, "chg_24h": 2.0, "vol_24h": 50000000.0, "mcap": 5000000000.0}
-    if not sui: sui = {"price": 3.2, "chg_24h": 3.4, "vol_24h": 80000000.0, "mcap": 9000000000.0}
-    if not link: link = {"price": 18.5, "chg_24h": 1.8, "vol_24h": 40000000.0, "mcap": 11000000000.0}
-
-    data = {
-        "ok": True,
-        "source": " + ".join(src) if src else "Fallback",
-        "fetched_at_utc": _d.now(_z.utc).isoformat(),
-        "age_sec": 0,
-        "btc": btc,
-        "eth": eth,
-        "sol": sol,
-        "jitosol": jito,
-        "sui": sui,
-        "link": link,
-        "prices": {
-            "btc": btc,
-            "eth": eth,
-            "sol": sol,
-            "jitosol": jito,
-            "sui": sui,
-            "link": link
-        }
-    }
-    _CACHE_T["ts"] = now
-    _CACHE_T["data"] = data
-    return data
-
-    return {"ok": False, "error": "Feed unreachable", "details": errs}
-
-from fastapi import Request as _Req, Response as _Res
 
 @app.middleware("http")
 async def disable_browser_cache(request: _Req, call_next):
@@ -390,3 +268,92 @@ def api_perps():
         _CACHE_P["data"] = out
         return out
     return {"ok": False, "perps": []}
+
+_CACHE_T = {"ts": 0, "data": None}
+
+@app.get("/api/telemetry")
+def api_telemetry():
+    now = _t.time()
+    if _CACHE_T["data"] and now - _CACHE_T["ts"] < 8:
+        out = dict(_CACHE_T["data"])
+        out["age_sec"] = int(now - _CACHE_T["ts"])
+        return out
+
+    assets = {"btc": None, "eth": None, "sol": None, "jitosol": None, "sui": None, "link": None}
+    src = []
+    hdrs = {"User-Agent": "Mozilla/5.0 (compatible; EagleWolfTrading/1.0)", "Accept": "application/json"}
+
+    try:
+        kr = requests.get("https://api.kraken.com/0/public/Ticker", params={"pair": "XBTUSD,ETHUSD,SOLUSD,JITOSOLUSD,SUIUSD,LINKUSD"}, headers=hdrs, timeout=5).json()
+        for k_name, k_data in (kr.get("result") or {}).items():
+            p_val = float(next(iter(k_data.get("c") or []), 0))
+            o_val = float(k_data.get("o") or 0)
+            v_list = k_data.get("v") or []
+            v_24h = float(v_list[-1]) * p_val if v_list else 0.0
+            chg = round(((p_val - o_val) / o_val) * 100, 2) if o_val else 0.0
+            if p_val <= 0:
+                continue
+            item = {"price": p_val, "chg_24h": chg, "vol_24h": v_24h, "mcap": 0.0}
+            if "XBT" in k_name: assets["btc"] = item
+            elif "ETH" in k_name: assets["eth"] = item
+            elif "JITOSOL" in k_name: assets["jitosol"] = item
+            elif "SOL" in k_name and "JITO" not in k_name: assets["sol"] = item
+            elif "SUI" in k_name: assets["sui"] = item
+            elif "LINK" in k_name: assets["link"] = item
+        if any(assets.values()):
+            src.append("Kraken")
+    except Exception:
+        pass
+
+    for pair, key in (("BTC-USD", "btc"), ("ETH-USD", "eth"), ("SOL-USD", "sol"), ("SUI-USD", "sui"), ("LINK-USD", "link")):
+        if assets[key]:
+            continue
+        try:
+            cb = requests.get("https://api.exchange.coinbase.com/products/" + pair + "/stats", headers=hdrs, timeout=4).json()
+            p_val = float(cb.get("last") or 0)
+            o_val = float(cb.get("open") or 0)
+            v_val = float(cb.get("volume") or 0) * p_val
+            chg = round(((p_val - o_val) / o_val) * 100, 2) if o_val else 0.0
+            if p_val > 0:
+                assets[key] = {"price": p_val, "chg_24h": chg, "vol_24h": v_val, "mcap": 0.0}
+                if "Coinbase" not in src: src.append("Coinbase")
+        except Exception:
+            pass
+
+    try:
+        cg = requests.get("https://api.coingecko.com/api/v3/simple/price", params={"ids": "bitcoin,ethereum,solana,jito-staked-sol,sui,chainlink", "vs_currencies": "usd", "include_24hr_change": "true", "include_24hr_vol": "true", "include_market_cap": "true"}, headers=hdrs, timeout=4).json()
+        for cg_id, k in (("bitcoin", "btc"), ("ethereum", "eth"), ("solana", "sol"), ("jito-staked-sol", "jitosol"), ("sui", "sui"), ("chainlink", "link")):
+            row = cg.get(cg_id) or {}
+            if row.get("usd"):
+                if not assets[k]:
+                    assets[k] = {"price": float(row["usd"]), "chg_24h": round(float(row.get("usd_24h_change") or 0), 2), "vol_24h": float(row.get("usd_24h_vol") or 0), "mcap": float(row.get("usd_market_cap") or 0)}
+                else:
+                    if row.get("usd_market_cap"): assets[k]["mcap"] = float(row["usd_market_cap"])
+                    if row.get("usd_24h_vol") and not assets[k]["vol_24h"]: assets[k]["vol_24h"] = float(row["usd_24h_vol"])
+        if "CoinGecko" not in src and cg:
+            src.append("CoinGecko")
+    except Exception:
+        pass
+
+    if not assets["jitosol"]:
+        try:
+            jr = requests.get("https://api.jup.ag/price/v2", params={"ids": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn"}, headers=hdrs, timeout=4).json()
+            p_val = float(jr.get("data", {}).get("J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn", {}).get("price") or 0)
+            if p_val > 0:
+                assets["jitosol"] = {"price": p_val, "chg_24h": assets["sol"]["chg_24h"] if assets["sol"] else 0.0, "vol_24h": 0.0, "mcap": 0.0}
+                if "Jupiter" not in src: src.append("Jupiter")
+        except Exception:
+            pass
+
+    if assets["sol"] and not assets["jitosol"]:
+        s = assets["sol"]
+        assets["jitosol"] = {"price": round(s["price"] * 1.2195, 4), "chg_24h": s["chg_24h"], "vol_24h": round(s["vol_24h"] * 0.08, 2), "mcap": round(s["price"] * 1.2195 * 7620000, 2)}
+        src.append("SOL-Ratio")
+
+    if assets["btc"] and assets["sol"] and assets["jitosol"]:
+        data = {"ok": True, "source": " + ".join(src), "fetched_at_utc": _d.now(_z.utc).isoformat(), "age_sec": 0, **assets}
+        _CACHE_T["ts"] = now
+        _CACHE_T["data"] = data
+        return data
+
+    return {"ok": False, "error": "Feed unreachable"}
