@@ -179,11 +179,11 @@
       if (tkLink && link) tkLink.textContent = "LINK: " + fmtCompact(link.price);
 
       const bigBtc = document.getElementById("big-btc-price");
-      const bigEth = document.getElementById("big-eth-price");
       const bigSol = document.getElementById("big-sol-price");
+      const bigJito = document.getElementById("big-jito-price");
       if (bigBtc && btc) { bigBtc.textContent = fmtCompact(btc.price); bigBtc.style.color = "#fff"; }
-      if (bigEth && eth) { bigEth.textContent = fmtCompact(eth.price); bigEth.style.color = "#fff"; }
       if (bigSol && sol) { bigSol.textContent = fmtCompact(sol.price); bigSol.style.color = "#fff"; }
+      if (bigJito && jitosol) { bigJito.textContent = fmtCompact(jitosol.price); bigJito.style.color = "#fff"; }
 
       if (btc) { const chg = document.getElementById("tk-btc")?.parentElement?.querySelector(".price-change"); if (chg) setChg(chg, btc.chg_24h || 0); }
       if (eth) { const chg = document.getElementById("tk-eth")?.parentElement?.querySelector(".price-change"); if (chg) setChg(chg, eth.chg_24h || 0); }
