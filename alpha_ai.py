@@ -40,7 +40,7 @@ def check_visual_dom():
             page = ctx.new_page()
             errs = []
             page.on("pageerror", lambda err: errs.append(str(err)))
-            page.goto(SITE_URL, wait_until="networkidle", timeout=30000)
+            page.goto(SITE_URL, wait_until="domcontentloaded", timeout=30000)
             page.wait_for_timeout(4500)
             
             # 1. Horizontal scroll audit
