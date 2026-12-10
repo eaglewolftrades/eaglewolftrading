@@ -142,6 +142,22 @@
     }
   }
 
+  
+  async function fetchDirectCryptoCompare() {
+    const r = await fetch("https://min-api.cryptocompare.com/data/pricemultifull?fsyms=ATOM,MON,HBAR,DOT,POL,LTC,SOL,JITOSOL,ZEC,AAVE,ETH,BTC,ZEN,BCH,ETC,DASH,LINK&tsyms=USD", { cache: "no-store" });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const raw = (j && j.RAW) || {};
+    const keys = ["atom", "mon", "hbar", "dot", "pol", "ltc", "sol", "jitosol", "zec", "aave", "eth", "btc", "zen", "bch", "etc", "dash", "link"];
+    const out = { ok: true, source: "CryptoCompare Direct" };
+    keys.forEach(function (k) {
+      const u = (raw[k.toUpperCase()] || {}).USD || {};
+      if (u.PRICE > 0) out[k] = { price: Number(u.PRICE), chg_24h: Number(u.CHANGEPCT24HOUR || 0), vol_24h: Number(u.VOLUME24HOURTO || 0), mcap: Number(u.MKTCAP || 0) };
+    });
+    if (out.sol && !out.jitosol) out.jitosol = { price: Number((out.sol.price * 1.2195).toFixed(4)), chg_24h: out.sol.chg_24h, vol_24h: 0, mcap: 0 };
+    return (out.btc && out.sol && out.jitosol) ? out : null;
+  }
+
   async function refreshTelemetry() {
     try {
       const r = await fetch("/api/telemetry", { cache: "no-store" });

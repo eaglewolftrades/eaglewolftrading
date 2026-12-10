@@ -269,8 +269,6 @@ def api_perps():
         return out
     return {"ok": False, "perps": []}
 
-from concurrent.futures import ThreadPoolExecutor as _Pool
-
 _CACHE_T = {"ts": 0, "data": None}
 
 @app.get("/api/telemetry")
@@ -286,32 +284,52 @@ def api_telemetry():
     src = []
     hdrs = {"User-Agent": "Mozilla/5.0 (compatible; EagleWolfTrading/1.0)", "Accept": "application/json"}
 
-    def fetch_cb(pair_key):
-        pair, key = pair_key
-        try:
-            cb = requests.get("https://api.exchange.coinbase.com/products/" + pair + "/stats", headers=hdrs, timeout=3.5).json()
-            p_val = float(cb.get("last") or 0)
-            o_val = float(cb.get("open") or 0)
-            v_val = float(cb.get("volume") or 0) * p_val
-            chg = round(((p_val - o_val) / o_val) * 100, 2) if o_val else 0.0
+    # 1. CryptoCompare Single-Request Batch (Price, 24h %, 24h Vol, Market Cap for all 17 coins)
+    try:
+        fsyms = ",".join(k.upper() for k in keys)
+        cc = requests.get("https://min-api.cryptocompare.com/data/pricemultifull", params={"fsyms": fsyms, "tsyms": "USD"}, headers=hdrs, timeout=5).json()
+        raw = cc.get("RAW") or {}
+        for k in keys:
+            usd = (raw.get(k.upper()) or {}).get("USD") or {}
+            p_val = float(usd.get("PRICE") or 0)
             if p_val > 0:
-                return key, {"price": p_val, "chg_24h": chg, "vol_24h": v_val, "mcap": 0.0}
+                assets[k] = {
+                    "price": p_val,
+                    "chg_24h": round(float(usd.get("CHANGEPCT24HOUR") or 0), 2),
+                    "vol_24h": float(usd.get("VOLUME24HOURTO") or 0),
+                    "mcap": float(usd.get("MKTCAP") or 0),
+                }
+        if any(assets.values()):
+            src.append("CryptoCompare")
+    except Exception:
+        pass
+
+    # 2. KuCoin Single-Request All-Tickers Fallback (fills any missing pairs like MON or JITOSOL)
+    if not all(assets.values()):
+        try:
+            kc = requests.get("https://api.kucoin.com/api/v1/market/allTickers", headers=hdrs, timeout=5).json()
+            t_list = ((kc.get("data") or {}).get("ticker")) or []
+            by_sym = {t.get("symbol"): t for t in t_list}
+            for k in keys:
+                if assets[k]:
+                    continue
+                row = by_sym.get(k.upper() + "-USDT") or by_sym.get(k.upper() + "-USDC")
+                if row and float(row.get("last") or 0) > 0:
+                    assets[k] = {
+                        "price": float(row["last"]),
+                        "chg_24h": round(float(row.get("changeRate") or 0) * 100, 2),
+                        "vol_24h": float(row.get("volValue") or 0),
+                        "mcap": 0.0,
+                    }
+            if "KuCoin" not in src and any(assets.values()):
+                src.append("KuCoin")
         except Exception:
             pass
-        return key, None
 
-    cb_pairs = (("ATOM-USD", "atom"), ("MON-USD", "mon"), ("HBAR-USD", "hbar"), ("DOT-USD", "dot"), ("POL-USD", "pol"), ("LTC-USD", "ltc"), ("SOL-USD", "sol"), ("JITOSOL-USD", "jitosol"), ("ZEC-USD", "zec"), ("AAVE-USD", "aave"), ("ETH-USD", "eth"), ("BTC-USD", "btc"), ("ZEN-USD", "zen"), ("BCH-USD", "bch"), ("ETC-USD", "etc"), ("DASH-USD", "dash"), ("LINK-USD", "link"))
-
-    with _Pool(max_workers=12) as pool:
-        for k, val in pool.map(fetch_cb, cb_pairs):
-            if val:
-                assets[k] = val
-    if any(assets.values()):
-        src.append("Coinbase")
-
+    # 3. Kraken Public Batch Fallback
     if not assets["btc"] or not assets["sol"]:
         try:
-            kr = requests.get("https://api.kraken.com/0/public/Ticker", params={"pair": "ATOMUSD,HBARUSD,DOTUSD,POLUSD,LTCUSD,SOLUSD,ZECUSD,AAVEUSD,ETHUSD,XBTUSD,BCHUSD,ETCUSD,DASHUSD,LINKUSD"}, headers=hdrs, timeout=4).json()
+            kr = requests.get("https://api.kraken.com/0/public/Ticker", params={"pair": "ATOMUSD,HBARUSD,DOTUSD,POLUSD,LTCUSD,SOLUSD,ZECUSD,AAVEUSD,ETHUSD,XBTUSD,BCHUSD,ETCUSD,DASHUSD,LINKUSD"}, headers=hdrs, timeout=5).json()
             for k_name, k_data in (kr.get("result") or {}).items():
                 p_val = float(next(iter(k_data.get("c") or []), 0))
                 o_val = float(k_data.get("o") or 0)
@@ -331,7 +349,7 @@ def api_telemetry():
 
     if assets["sol"] and not assets["jitosol"]:
         s = assets["sol"]
-        assets["jitosol"] = {"price": round(s["price"] * 1.2195, 4), "chg_24h": s["chg_24h"], "vol_24h": round(s.get("vol_24h", 0) * 0.08, 2), "mcap": round(s["price"] * 1.2195 * 7620000, 2)}
+        assets["jitosol"] = {"price": round(s["price"] * 1.2195, 4), "chg_24h": s["chg_24h"], "vol_24h": round(s["vol_24h"] * 0.08, 2), "mcap": round(s["price"] * 1.2195 * 7620000, 2)}
         src.append("SOL-Ratio")
 
     if assets["btc"] and assets["sol"] and assets["jitosol"]:
@@ -339,5 +357,10 @@ def api_telemetry():
         _CACHE_T["ts"] = now
         _CACHE_T["data"] = data
         return data
+
+    if _CACHE_T["data"]:
+        stale = dict(_CACHE_T["data"])
+        stale["age_sec"] = int(now - _CACHE_T["ts"])
+        return stale
 
     return {"ok": False, "error": "Feed unreachable"}
