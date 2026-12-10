@@ -147,6 +147,17 @@
       const r = await fetch("/api/telemetry", { cache: "no-store" });
       if (!r.ok) throw new Error("HTTP " + r.status);
       const d = await r.json();
+      
+      const gf = document.getElementById("morpho-gauge-fill"), gl = document.getElementById("morpho-gauge-label");
+      if (gf && gl) {
+        const w = Math.max(8, Math.min(300, Math.round((ltv / 62.5) * 300)));
+        gf.setAttribute("width", String(w));
+        const col = ltv < 50 ? "#22c55e" : (ltv < 55 ? "#f59e0b" : "#ef4444");
+        gf.setAttribute("fill", col);
+        gl.style.color = col;
+        gl.textContent = ltv.toFixed(2) + "% / 62.50% Max";
+      }
+
       lastPriceSuccessMs = Date.now();
       lastPriceSource = d.source || "API";
 
@@ -221,6 +232,32 @@
     refreshTelemetry();
     refreshCatalysts();
     refreshFomc();
-    setInterval(updateClock, 1000);
+    
+  async function refreshPerps() {
+    if (!navigator.onLine) return;
+    try {
+      const r = await fetch("/api/perps", { cache: "no-store" });
+      if (!r.ok) return;
+      const d = await r.json();
+      const tb = document.getElementById("perps-tbody"), pill = document.getElementById("perps-live-pill");
+      if (!tb || !d || !d.ok || !Array.isArray(d.perps)) return;
+      tb.innerHTML = d.perps.map(function (row) {
+        const pos = row.funding_pct >= 0;
+        const fCol = pos ? "#22c55e" : "#ef4444";
+        const bidPct = Math.max(20, Math.min(80, Math.round(50 + (row.funding_pct * 400))));
+        return "<tr style=\"border-bottom:1px solid #1e293b;\">" +
+          "<td style=\"padding:8px;font-weight:700;\">" + row.asset + "-PERP</td>" +
+          "<td style=\"padding:8px;\" class=\"mono\">" + fmtUSD(row.mark) + "</td>" +
+          "<td style=\"padding:8px;color:" + fCol + ";\" class=\"mono\">" + (pos ? "+" : "") + row.funding_pct.toFixed(4) + "%</td>" +
+          "<td style=\"padding:8px;\" class=\"mono\">" + (fmtCompact(row.oi_usd) || "$0") + "</td>" +
+          "<td style=\"padding:8px;\"><div style=\"display:flex;align-items:center;justify-content:center;gap:8px;\"><div style=\"width:120px;height:8px;background:#ef4444;border-radius:4px;overflow:hidden;\"><div style=\"width:" + bidPct + "%;height:100%;background:#22c55e;\"></div></div><span class=\"mono\" style=\"font-size:11px;color:#94a3b8;\">" + row.spread_bps.toFixed(2) + " bps</span></div></td>" +
+        "</tr>";
+      }).join("");
+      if (pill) { pill.textContent = "PERPS LIVE (" + (d.source || "Kraken") + ")"; pill.classList.remove("tag-indigo"); pill.classList.add("tag-green"); }
+    } catch (e) {}
+  }
+
+  refreshPerps(); setInterval(refreshPerps, 15000);
+  setInterval(updateClock, 1000);
   });
 })();
