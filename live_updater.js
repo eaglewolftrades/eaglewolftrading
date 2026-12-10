@@ -188,3 +188,66 @@ window.addEventListener('DOMContentLoaded', () => {
     updateEagleWolfTelemetry();
     updateEagleWolfCatalysts();
 });
+
+
+async function updateEagleWolfTickerAndNews() {
+    try {
+        const res = await fetch('/api/telemetry', { cache: 'no-store' });
+        if (res.ok) {
+            const data = await res.json();
+            const tickerEl = document.getElementById('ew-inst-ticker');
+            if (tickerEl && data.prices) {
+                let html = '';
+                const assets = [
+                    { key: 'btc', name: 'BTC' },
+                    { key: 'eth', name: 'ETH' },
+                    { key: 'sol', name: 'SOL' },
+                    { key: 'jitosol', name: 'JitoSOL' },
+                    { key: 'sui', name: 'SUI' },
+                    { key: 'link', name: 'LINK' }
+                ];
+                assets.forEach(asset => {
+                    const info = data.prices[asset.key] || { price: 0, chg_24h: 0 };
+                    const p = Number(info.price || 0);
+                    const c = Number(info.chg_24h || 0);
+                    const color = c >= 0 ? '#22c55e' : '#ef4444';
+                    const sign = c >= 0 ? '+' : '';
+                    html += `<span style="display:inline-flex; gap:0.4rem; align-items:center; margin-right: 1.5rem;">
+                        <strong style="color:#f8fafc;">${asset.name}</strong>
+                        <span style="font-variant-numeric: tabular-nums;">$${p.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+                        <span style="color:${color}; font-size:0.75rem;">${sign}${c.toFixed(2)}%</span>
+                    </span>`;
+                });
+                tickerEl.innerHTML = html;
+            }
+        }
+        
+        const catRes = await fetch('/api/catalysts', { cache: 'no-store' });
+        if (catRes.ok) {
+            const catData = await catRes.json();
+            if (catData && Array.isArray(catData.headlines) && catData.headlines.length > 0) {
+                const r1 = catData.headlines[0];
+                const r2 = catData.headlines[1] || r1;
+                
+                const t1 = document.getElementById('sec2-row1-title');
+                const time1 = document.getElementById('sec2-row1-time');
+                const desc1 = document.getElementById('sec2-row1-desc');
+                if (t1) t1.textContent = r1.title;
+                if (time1) time1.textContent = r1.source || 'RSS Wire';
+                if (desc1) desc1.textContent = r1.link ? r1.link : 'Live Institutional Feed';
+                
+                const t2 = document.getElementById('sec2-row2-title');
+                const time2 = document.getElementById('sec2-row2-time');
+                const desc2 = document.getElementById('sec2-row2-desc');
+                if (t2) t2.textContent = r2.title;
+                if (time2) time2.textContent = r2.source || 'RSS Wire';
+                if (desc2) desc2.textContent = r2.link ? r2.link : 'Live Institutional Feed';
+            }
+        }
+    } catch (e) {
+        console.error("Ticker and news update error:", e);
+    }
+}
+
+setInterval(updateEagleWolfTickerAndNews, 10000);
+updateEagleWolfTickerAndNews();
