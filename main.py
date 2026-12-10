@@ -269,6 +269,8 @@ def api_perps():
         return out
     return {"ok": False, "perps": []}
 
+from concurrent.futures import ThreadPoolExecutor as _Pool
+
 _CACHE_T = {"ts": 0, "data": None}
 
 @app.get("/api/telemetry")
@@ -284,71 +286,48 @@ def api_telemetry():
     src = []
     hdrs = {"User-Agent": "Mozilla/5.0 (compatible; EagleWolfTrading/1.0)", "Accept": "application/json"}
 
-    # 1. Kraken Public Ticker batch
-    try:
-        kr = requests.get("https://api.kraken.com/0/public/Ticker", params={"pair": "ATOMUSD,HBARUSD,DOTUSD,POLUSD,LTCUSD,SOLUSD,ZECUSD,AAVEUSD,ETHUSD,XBTUSD,BCHUSD,ETCUSD,DASHUSD,LINKUSD"}, headers=hdrs, timeout=5).json()
-        for k_name, k_data in (kr.get("result") or {}).items():
-            p_val = float(next(iter(k_data.get("c") or []), 0))
-            o_val = float(k_data.get("o") or 0)
-            v_list = k_data.get("v") or []
-            v_24h = float(v_list[-1]) * p_val if v_list else 0.0
-            chg = round(((p_val - o_val) / o_val) * 100, 2) if o_val else 0.0
-            if p_val <= 0:
-                continue
-            item = {"price": p_val, "chg_24h": chg, "vol_24h": v_24h, "mcap": 0.0}
-            if "XBT" in k_name: assets["btc"] = item
-            elif "ETH" in k_name: assets["eth"] = item
-            elif "SOL" in k_name: assets["sol"] = item
-            elif "ATOM" in k_name: assets["atom"] = item
-            elif "HBAR" in k_name: assets["hbar"] = item
-            elif "DOT" in k_name: assets["dot"] = item
-            elif "POL" in k_name: assets["pol"] = item
-            elif "LTC" in k_name: assets["ltc"] = item
-            elif "ZEC" in k_name: assets["zec"] = item
-            elif "AAVE" in k_name: assets["aave"] = item
-            elif "BCH" in k_name: assets["bch"] = item
-            elif "ETC" in k_name: assets["etc"] = item
-            elif "DASH" in k_name: assets["dash"] = item
-            elif "LINK" in k_name: assets["link"] = item
-        if any(assets.values()):
-            src.append("Kraken")
-    except Exception:
-        pass
-
-    # 2. Coinbase Exchange Public Stats (covers MON-USD, ZEN-USD, JITOSOL-USD & any missing pairs)
-    cb_pairs = (("ATOM-USD", "atom"), ("MON-USD", "mon"), ("HBAR-USD", "hbar"), ("DOT-USD", "dot"), ("POL-USD", "pol"), ("LTC-USD", "ltc"), ("SOL-USD", "sol"), ("JITOSOL-USD", "jitosol"), ("ZEC-USD", "zec"), ("AAVE-USD", "aave"), ("ETH-USD", "eth"), ("BTC-USD", "btc"), ("ZEN-USD", "zen"), ("BCH-USD", "bch"), ("ETC-USD", "etc"), ("DASH-USD", "dash"), ("LINK-USD", "link"))
-    for pair, key in cb_pairs:
-        if assets[key]:
-            continue
+    def fetch_cb(pair_key):
+        pair, key = pair_key
         try:
-            cb = requests.get("https://api.exchange.coinbase.com/products/" + pair + "/stats", headers=hdrs, timeout=3).json()
+            cb = requests.get("https://api.exchange.coinbase.com/products/" + pair + "/stats", headers=hdrs, timeout=3.5).json()
             p_val = float(cb.get("last") or 0)
             o_val = float(cb.get("open") or 0)
             v_val = float(cb.get("volume") or 0) * p_val
             chg = round(((p_val - o_val) / o_val) * 100, 2) if o_val else 0.0
             if p_val > 0:
-                assets[key] = {"price": p_val, "chg_24h": chg, "vol_24h": v_val, "mcap": 0.0}
-                if "Coinbase" not in src: src.append("Coinbase")
+                return key, {"price": p_val, "chg_24h": chg, "vol_24h": v_val, "mcap": 0.0}
         except Exception:
             pass
+        return key, None
 
-    # 3. CoinGecko enrichment (market caps & Monad/Horizen backup)
-    try:
-        cg_ids = "cosmos,monad,hedera-hashgraph,polkadot,polygon-ecosystem-token,litecoin,solana,jito-staked-sol,zcash,aave,ethereum,bitcoin,horizen,bitcoin-cash,ethereum-classic,dash,chainlink"
-        cg_map = {"cosmos": "atom", "monad": "mon", "hedera-hashgraph": "hbar", "polkadot": "dot", "polygon-ecosystem-token": "pol", "litecoin": "ltc", "solana": "sol", "jito-staked-sol": "jitosol", "zcash": "zec", "aave": "aave", "ethereum": "eth", "bitcoin": "btc", "horizen": "zen", "bitcoin-cash": "bch", "ethereum-classic": "etc", "dash": "dash", "chainlink": "link"}
-        cg = requests.get("https://api.coingecko.com/api/v3/simple/price", params={"ids": cg_ids, "vs_currencies": "usd", "include_24hr_change": "true", "include_24hr_vol": "true", "include_market_cap": "true"}, headers=hdrs, timeout=4).json()
-        for cg_id, k in cg_map.items():
-            row = cg.get(cg_id) or {}
-            if row.get("usd"):
-                if not assets[k]:
-                    assets[k] = {"price": float(row["usd"]), "chg_24h": round(float(row.get("usd_24h_change") or 0), 2), "vol_24h": float(row.get("usd_24h_vol") or 0), "mcap": float(row.get("usd_market_cap") or 0)}
-                else:
-                    if row.get("usd_market_cap"): assets[k]["mcap"] = float(row["usd_market_cap"])
-                    if row.get("usd_24h_vol") and not assets[k]["vol_24h"]: assets[k]["vol_24h"] = float(row["usd_24h_vol"])
-        if cg and "CoinGecko" not in src:
-            src.append("CoinGecko")
-    except Exception:
-        pass
+    cb_pairs = (("ATOM-USD", "atom"), ("MON-USD", "mon"), ("HBAR-USD", "hbar"), ("DOT-USD", "dot"), ("POL-USD", "pol"), ("LTC-USD", "ltc"), ("SOL-USD", "sol"), ("JITOSOL-USD", "jitosol"), ("ZEC-USD", "zec"), ("AAVE-USD", "aave"), ("ETH-USD", "eth"), ("BTC-USD", "btc"), ("ZEN-USD", "zen"), ("BCH-USD", "bch"), ("ETC-USD", "etc"), ("DASH-USD", "dash"), ("LINK-USD", "link"))
+
+    with _Pool(max_workers=12) as pool:
+        for k, val in pool.map(fetch_cb, cb_pairs):
+            if val:
+                assets[k] = val
+    if any(assets.values()):
+        src.append("Coinbase")
+
+    if not assets["btc"] or not assets["sol"]:
+        try:
+            kr = requests.get("https://api.kraken.com/0/public/Ticker", params={"pair": "ATOMUSD,HBARUSD,DOTUSD,POLUSD,LTCUSD,SOLUSD,ZECUSD,AAVEUSD,ETHUSD,XBTUSD,BCHUSD,ETCUSD,DASHUSD,LINKUSD"}, headers=hdrs, timeout=4).json()
+            for k_name, k_data in (kr.get("result") or {}).items():
+                p_val = float(next(iter(k_data.get("c") or []), 0))
+                o_val = float(k_data.get("o") or 0)
+                v_list = k_data.get("v") or []
+                v_24h = float(v_list[-1]) * p_val if v_list else 0.0
+                chg = round(((p_val - o_val) / o_val) * 100, 2) if o_val else 0.0
+                if p_val <= 0:
+                    continue
+                item = {"price": p_val, "chg_24h": chg, "vol_24h": v_24h, "mcap": 0.0}
+                for tag, key in (("XBT", "btc"), ("ETH", "eth"), ("SOL", "sol"), ("ATOM", "atom"), ("HBAR", "hbar"), ("DOT", "dot"), ("POL", "pol"), ("LTC", "ltc"), ("ZEC", "zec"), ("AAVE", "aave"), ("BCH", "bch"), ("ETC", "etc"), ("DASH", "dash"), ("LINK", "link")):
+                    if tag in k_name and not assets[key]:
+                        assets[key] = item
+            if "Kraken" not in src:
+                src.append("Kraken")
+        except Exception:
+            pass
 
     if assets["sol"] and not assets["jitosol"]:
         s = assets["sol"]
