@@ -965,7 +965,25 @@ th, td {
 </style>
 </head>
 <body>
-<div id="ew-inst-ticker" class="ew-inst-ticker" style="display: flex; gap: 1.5rem; overflow-x: auto; padding: 0.75rem 1rem; background: #0f172a; border-bottom: 1px solid #1e293b; font-family: monospace; font-variant-numeric: tabular-nums; font-size: 0.85rem; color: #94a3b8; white-space: nowrap; align-items: center;"></div>
+<div id="ew-inst-ticker" style="background:#060911;border-bottom:1px solid #1e293b;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:#e2e8f0;">
+<span id="tk-atom" style="display:inline-flex;align-items:center;padding:3px 8px;background:#0d1320;border:1px solid #1e293b;border-radius:6px;"><svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:5px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#2e3148"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">⚛</text></svg><strong>ATOM-USD</strong>: Syncing...</span>
+<span id="tk-mon" style="display:inline-flex;align-items:center;padding:3px 8px;background:#0d1320;border:1px solid #1e293b;border-radius:6px;"><svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:5px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#836ef9"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">◈</text></svg><strong>MON-USD</strong>: Syncing...</span>
+<span id="tk-hbar" style="display:inline-flex;align-items:center;padding:3px 8px;background:#0d1320;border:1px solid #1e293b;border-radius:6px;"><svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:5px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#1e293b"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">Ħ</text></svg><strong>HBAR-USD</strong>: Syncing...</span>
+<span id="tk-dot" style="display:inline-flex;align-items:center;padding:3px 8px;background:#0d1320;border:1px solid #1e293b;border-radius:6px;"><svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:5px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#e6007a"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">●</text></svg><strong>DOT-USD</strong>: Syncing...</span>
+<span id="tk-pol" style="display:inline-flex;align-items:center;padding:3px 8px;background:#0d1320;border:1px solid #1e293b;border-radius:6px;"><svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:5px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#8247e5"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">⬡</text></svg><strong>POL-USD</strong>: Syncing...</span>
+<span id="tk-ltc" style="display:inline-flex;align-items:center;padding:3px 8px;background:#0d1320;border:1px solid #1e293b;border-radius:6px;"><svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:5px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#a6a9aa"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">Ł</text></svg><strong>LTC-USD</strong>: Syncing...</span>
+<span id="tk-sol" style="display:inline-flex;align-items:center;padding:3px 8px;background:#0d1320;border:1px solid #1e293b;border-radius:6px;"><svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:5px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#14f195"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">≡</text></svg><strong>SOL-USD</strong>: Syncing...</span>
+<span id="tk-jitosol" style="display:inline-flex;align-items:center;padding:3px 8px;background:#0d1320;border:1px solid #1e293b;border-radius:6px;"><svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:5px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#6ea88c"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">≡</text></svg><strong>JITOSOL-USD</strong>: Syncing...</span>
+<span id="tk-zec" style="display:inline-flex;align-items:center;padding:3px 8px;background:#0d1320;border:1px solid #1e293b;border-radius:6px;"><svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:5px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#ecb244"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">ⓩ</text></svg><strong>ZEC-USD</strong>: Syncing...</span>
+<span id="tk-aave" style="display:inline-flex;align-items:center;padding:3px 8px;background:#0d1320;border:1px solid #1e293b;border-radius:6px;"><svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:5px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#9b8ce8"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">👻</text></svg><strong>AAVE-USD</strong>: Syncing...</span>
+<span id="tk-eth" style="display:inline-flex;align-items:center;padding:3px 8px;background:#0d1320;border:1px solid #1e293b;border-radius:6px;"><svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:5px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#627eea"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">♦</text></svg><strong>ETH-USD</strong>: Syncing...</span>
+<span id="tk-btc" style="display:inline-flex;align-items:center;padding:3px 8px;background:#0d1320;border:1px solid #1e293b;border-radius:6px;"><svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:5px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#f7931a"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">₿</text></svg><strong>BTC-USD</strong>: Syncing...</span>
+<span id="tk-zen" style="display:inline-flex;align-items:center;padding:3px 8px;background:#0d1320;border:1px solid #1e293b;border-radius:6px;"><svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:5px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#f5b800"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">◎</text></svg><strong>ZEN-USD</strong>: Syncing...</span>
+<span id="tk-bch" style="display:inline-flex;align-items:center;padding:3px 8px;background:#0d1320;border:1px solid #1e293b;border-radius:6px;"><svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:5px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#8dc351"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">₿</text></svg><strong>BCH-USD</strong>: Syncing...</span>
+<span id="tk-etc" style="display:inline-flex;align-items:center;padding:3px 8px;background:#0d1320;border:1px solid #1e293b;border-radius:6px;"><svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:5px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#328332"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">♦</text></svg><strong>ETC-USD</strong>: Syncing...</span>
+<span id="tk-dash" style="display:inline-flex;align-items:center;padding:3px 8px;background:#0d1320;border:1px solid #1e293b;border-radius:6px;"><svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:5px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#008ce7"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">Đ</text></svg><strong>DASH-USD</strong>: Syncing...</span>
+<span id="tk-link" style="display:inline-flex;align-items:center;padding:3px 8px;background:#0d1320;border:1px solid #1e293b;border-radius:6px;"><svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:5px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#2a5ada"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">⬡</text></svg><strong>LINK-USD</strong>: Syncing...</span>
+</div>
 <div id="live-fomc-bar" style="position:sticky;top:0;z-index:99999;background:#0f172a;border-bottom:1px solid #334155;padding:10px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;font-family:system-ui,sans-serif;font-size:13px;color:#e2e8f0;"><div style="display:flex;align-items:center;gap:12px;"><div id="ew-live-status-pill" style="display:inline-flex;align-items:center;gap:8px;background:rgba(120,53,15,0.85);border:1px solid #f59e0b;color:#fde68a;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;"><span id="ew-live-dot" style="width:9px;height:9px;border-radius:50%;background:#f59e0b;display:inline-block;"></span><span id="ew-live-label">CONNECTING TO LIVE FEED...</span></div><span id="fomc-bar-text">Loading December 2026 FOMC odds...</span></div><a href="/fomc" style="background:#2563eb;color:#fff;text-decoration:none;font-weight:600;padding:6px 14px;border-radius:6px;">Open FOMC Policy Meter &rarr;</a></div>
   <div class="container">
 
@@ -1349,6 +1367,317 @@ th, td {
     <!-- SECTION 2: NEWS, FLOWS & SCHEDULED CATALYSTS                          -->
     <!-- ===================================================================== -->
     
+
+<div id="ew-multi-asset-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;max-width:1320px;margin:18px auto 0;">
+
+  <div class="card" id="card-atom" style="background:#0b101b;border:1px solid #1e293b;border-radius:12px;padding:18px;">
+    <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;">
+        <svg width="26" height="26" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:8px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#2e3148"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">⚛</text></svg>
+        <div>
+          <h3 style="margin:0;font-size:16px;color:#f8fafc;">Cosmos (ATOM-USD)</h3>
+          <div style="font-size:11px;color:#94a3b8;">Live Exchange Feed • Spot &amp; Liquidity Telemetry</div>
+        </div>
+      </div>
+      <span id="tag-atom" class="regime-tag tag-indigo mono">LIVE TELEMETRY</span>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:12px;margin:8px 0;">
+      <div id="price-atom" class="big-price mono" style="font-size:26px;font-weight:800;color:#f8fafc;">Syncing ATOM...</div>
+      <div id="chg-atom" class="price-change mono text-green" style="font-size:13px;font-weight:700;">Syncing 24H Live...</div>
+    </div>
+    <div id="sub-atom" class="price-subnote" style="font-size:12px;color:#94a3b8;margin-bottom:12px;">Live Spot Tracking • ATOM-USD Institutional Pair</div>
+    <div class="stat-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding-top:10px;border-top:1px solid #1e293b;">
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">MARKET CAP</div><div id="mcap-atom" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">24H VOLUME</div><div id="vol-atom" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+    </div>
+  </div>
+
+  <div class="card" id="card-mon" style="background:#0b101b;border:1px solid #1e293b;border-radius:12px;padding:18px;">
+    <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;">
+        <svg width="26" height="26" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:8px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#836ef9"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">◈</text></svg>
+        <div>
+          <h3 style="margin:0;font-size:16px;color:#f8fafc;">Monad (MON-USD)</h3>
+          <div style="font-size:11px;color:#94a3b8;">Live Exchange Feed • Spot &amp; Liquidity Telemetry</div>
+        </div>
+      </div>
+      <span id="tag-mon" class="regime-tag tag-indigo mono">LIVE TELEMETRY</span>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:12px;margin:8px 0;">
+      <div id="price-mon" class="big-price mono" style="font-size:26px;font-weight:800;color:#f8fafc;">Syncing MON...</div>
+      <div id="chg-mon" class="price-change mono text-green" style="font-size:13px;font-weight:700;">Syncing 24H Live...</div>
+    </div>
+    <div id="sub-mon" class="price-subnote" style="font-size:12px;color:#94a3b8;margin-bottom:12px;">Live Spot Tracking • MON-USD Institutional Pair</div>
+    <div class="stat-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding-top:10px;border-top:1px solid #1e293b;">
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">MARKET CAP</div><div id="mcap-mon" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">24H VOLUME</div><div id="vol-mon" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+    </div>
+  </div>
+
+  <div class="card" id="card-hbar" style="background:#0b101b;border:1px solid #1e293b;border-radius:12px;padding:18px;">
+    <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;">
+        <svg width="26" height="26" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:8px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#1e293b"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">Ħ</text></svg>
+        <div>
+          <h3 style="margin:0;font-size:16px;color:#f8fafc;">Hedera (HBAR-USD)</h3>
+          <div style="font-size:11px;color:#94a3b8;">Live Exchange Feed • Spot &amp; Liquidity Telemetry</div>
+        </div>
+      </div>
+      <span id="tag-hbar" class="regime-tag tag-indigo mono">LIVE TELEMETRY</span>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:12px;margin:8px 0;">
+      <div id="price-hbar" class="big-price mono" style="font-size:26px;font-weight:800;color:#f8fafc;">Syncing HBAR...</div>
+      <div id="chg-hbar" class="price-change mono text-green" style="font-size:13px;font-weight:700;">Syncing 24H Live...</div>
+    </div>
+    <div id="sub-hbar" class="price-subnote" style="font-size:12px;color:#94a3b8;margin-bottom:12px;">Live Spot Tracking • HBAR-USD Institutional Pair</div>
+    <div class="stat-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding-top:10px;border-top:1px solid #1e293b;">
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">MARKET CAP</div><div id="mcap-hbar" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">24H VOLUME</div><div id="vol-hbar" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+    </div>
+  </div>
+
+  <div class="card" id="card-dot" style="background:#0b101b;border:1px solid #1e293b;border-radius:12px;padding:18px;">
+    <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;">
+        <svg width="26" height="26" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:8px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#e6007a"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">●</text></svg>
+        <div>
+          <h3 style="margin:0;font-size:16px;color:#f8fafc;">Polkadot (DOT-USD)</h3>
+          <div style="font-size:11px;color:#94a3b8;">Live Exchange Feed • Spot &amp; Liquidity Telemetry</div>
+        </div>
+      </div>
+      <span id="tag-dot" class="regime-tag tag-indigo mono">LIVE TELEMETRY</span>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:12px;margin:8px 0;">
+      <div id="price-dot" class="big-price mono" style="font-size:26px;font-weight:800;color:#f8fafc;">Syncing DOT...</div>
+      <div id="chg-dot" class="price-change mono text-green" style="font-size:13px;font-weight:700;">Syncing 24H Live...</div>
+    </div>
+    <div id="sub-dot" class="price-subnote" style="font-size:12px;color:#94a3b8;margin-bottom:12px;">Live Spot Tracking • DOT-USD Institutional Pair</div>
+    <div class="stat-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding-top:10px;border-top:1px solid #1e293b;">
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">MARKET CAP</div><div id="mcap-dot" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">24H VOLUME</div><div id="vol-dot" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+    </div>
+  </div>
+
+  <div class="card" id="card-pol" style="background:#0b101b;border:1px solid #1e293b;border-radius:12px;padding:18px;">
+    <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;">
+        <svg width="26" height="26" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:8px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#8247e5"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">⬡</text></svg>
+        <div>
+          <h3 style="margin:0;font-size:16px;color:#f8fafc;">Polygon (POL-USD)</h3>
+          <div style="font-size:11px;color:#94a3b8;">Live Exchange Feed • Spot &amp; Liquidity Telemetry</div>
+        </div>
+      </div>
+      <span id="tag-pol" class="regime-tag tag-indigo mono">LIVE TELEMETRY</span>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:12px;margin:8px 0;">
+      <div id="price-pol" class="big-price mono" style="font-size:26px;font-weight:800;color:#f8fafc;">Syncing POL...</div>
+      <div id="chg-pol" class="price-change mono text-green" style="font-size:13px;font-weight:700;">Syncing 24H Live...</div>
+    </div>
+    <div id="sub-pol" class="price-subnote" style="font-size:12px;color:#94a3b8;margin-bottom:12px;">Live Spot Tracking • POL-USD Institutional Pair</div>
+    <div class="stat-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding-top:10px;border-top:1px solid #1e293b;">
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">MARKET CAP</div><div id="mcap-pol" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">24H VOLUME</div><div id="vol-pol" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+    </div>
+  </div>
+
+  <div class="card" id="card-ltc" style="background:#0b101b;border:1px solid #1e293b;border-radius:12px;padding:18px;">
+    <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;">
+        <svg width="26" height="26" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:8px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#a6a9aa"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">Ł</text></svg>
+        <div>
+          <h3 style="margin:0;font-size:16px;color:#f8fafc;">Litecoin (LTC-USD)</h3>
+          <div style="font-size:11px;color:#94a3b8;">Live Exchange Feed • Spot &amp; Liquidity Telemetry</div>
+        </div>
+      </div>
+      <span id="tag-ltc" class="regime-tag tag-indigo mono">LIVE TELEMETRY</span>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:12px;margin:8px 0;">
+      <div id="price-ltc" class="big-price mono" style="font-size:26px;font-weight:800;color:#f8fafc;">Syncing LTC...</div>
+      <div id="chg-ltc" class="price-change mono text-green" style="font-size:13px;font-weight:700;">Syncing 24H Live...</div>
+    </div>
+    <div id="sub-ltc" class="price-subnote" style="font-size:12px;color:#94a3b8;margin-bottom:12px;">Live Spot Tracking • LTC-USD Institutional Pair</div>
+    <div class="stat-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding-top:10px;border-top:1px solid #1e293b;">
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">MARKET CAP</div><div id="mcap-ltc" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">24H VOLUME</div><div id="vol-ltc" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+    </div>
+  </div>
+
+  <div class="card" id="card-zec" style="background:#0b101b;border:1px solid #1e293b;border-radius:12px;padding:18px;">
+    <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;">
+        <svg width="26" height="26" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:8px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#ecb244"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">ⓩ</text></svg>
+        <div>
+          <h3 style="margin:0;font-size:16px;color:#f8fafc;">Zcash (ZEC-USD)</h3>
+          <div style="font-size:11px;color:#94a3b8;">Live Exchange Feed • Spot &amp; Liquidity Telemetry</div>
+        </div>
+      </div>
+      <span id="tag-zec" class="regime-tag tag-indigo mono">LIVE TELEMETRY</span>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:12px;margin:8px 0;">
+      <div id="price-zec" class="big-price mono" style="font-size:26px;font-weight:800;color:#f8fafc;">Syncing ZEC...</div>
+      <div id="chg-zec" class="price-change mono text-green" style="font-size:13px;font-weight:700;">Syncing 24H Live...</div>
+    </div>
+    <div id="sub-zec" class="price-subnote" style="font-size:12px;color:#94a3b8;margin-bottom:12px;">Live Spot Tracking • ZEC-USD Institutional Pair</div>
+    <div class="stat-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding-top:10px;border-top:1px solid #1e293b;">
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">MARKET CAP</div><div id="mcap-zec" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">24H VOLUME</div><div id="vol-zec" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+    </div>
+  </div>
+
+  <div class="card" id="card-aave" style="background:#0b101b;border:1px solid #1e293b;border-radius:12px;padding:18px;">
+    <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;">
+        <svg width="26" height="26" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:8px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#9b8ce8"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">👻</text></svg>
+        <div>
+          <h3 style="margin:0;font-size:16px;color:#f8fafc;">Aave (AAVE-USD)</h3>
+          <div style="font-size:11px;color:#94a3b8;">Live Exchange Feed • Spot &amp; Liquidity Telemetry</div>
+        </div>
+      </div>
+      <span id="tag-aave" class="regime-tag tag-indigo mono">LIVE TELEMETRY</span>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:12px;margin:8px 0;">
+      <div id="price-aave" class="big-price mono" style="font-size:26px;font-weight:800;color:#f8fafc;">Syncing AAVE...</div>
+      <div id="chg-aave" class="price-change mono text-green" style="font-size:13px;font-weight:700;">Syncing 24H Live...</div>
+    </div>
+    <div id="sub-aave" class="price-subnote" style="font-size:12px;color:#94a3b8;margin-bottom:12px;">Live Spot Tracking • AAVE-USD Institutional Pair</div>
+    <div class="stat-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding-top:10px;border-top:1px solid #1e293b;">
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">MARKET CAP</div><div id="mcap-aave" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">24H VOLUME</div><div id="vol-aave" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+    </div>
+  </div>
+
+  <div class="card" id="card-eth" style="background:#0b101b;border:1px solid #1e293b;border-radius:12px;padding:18px;">
+    <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;">
+        <svg width="26" height="26" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:8px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#627eea"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">♦</text></svg>
+        <div>
+          <h3 style="margin:0;font-size:16px;color:#f8fafc;">Ethereum (ETH-USD)</h3>
+          <div style="font-size:11px;color:#94a3b8;">Live Exchange Feed • Spot &amp; Liquidity Telemetry</div>
+        </div>
+      </div>
+      <span id="tag-eth" class="regime-tag tag-indigo mono">LIVE TELEMETRY</span>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:12px;margin:8px 0;">
+      <div id="price-eth" class="big-price mono" style="font-size:26px;font-weight:800;color:#f8fafc;">Syncing ETH...</div>
+      <div id="chg-eth" class="price-change mono text-green" style="font-size:13px;font-weight:700;">Syncing 24H Live...</div>
+    </div>
+    <div id="sub-eth" class="price-subnote" style="font-size:12px;color:#94a3b8;margin-bottom:12px;">Live Spot Tracking • ETH-USD Institutional Pair</div>
+    <div class="stat-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding-top:10px;border-top:1px solid #1e293b;">
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">MARKET CAP</div><div id="mcap-eth" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">24H VOLUME</div><div id="vol-eth" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+    </div>
+  </div>
+
+  <div class="card" id="card-zen" style="background:#0b101b;border:1px solid #1e293b;border-radius:12px;padding:18px;">
+    <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;">
+        <svg width="26" height="26" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:8px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#f5b800"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">◎</text></svg>
+        <div>
+          <h3 style="margin:0;font-size:16px;color:#f8fafc;">Horizen (ZEN-USD)</h3>
+          <div style="font-size:11px;color:#94a3b8;">Live Exchange Feed • Spot &amp; Liquidity Telemetry</div>
+        </div>
+      </div>
+      <span id="tag-zen" class="regime-tag tag-indigo mono">LIVE TELEMETRY</span>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:12px;margin:8px 0;">
+      <div id="price-zen" class="big-price mono" style="font-size:26px;font-weight:800;color:#f8fafc;">Syncing ZEN...</div>
+      <div id="chg-zen" class="price-change mono text-green" style="font-size:13px;font-weight:700;">Syncing 24H Live...</div>
+    </div>
+    <div id="sub-zen" class="price-subnote" style="font-size:12px;color:#94a3b8;margin-bottom:12px;">Live Spot Tracking • ZEN-USD Institutional Pair</div>
+    <div class="stat-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding-top:10px;border-top:1px solid #1e293b;">
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">MARKET CAP</div><div id="mcap-zen" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">24H VOLUME</div><div id="vol-zen" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+    </div>
+  </div>
+
+  <div class="card" id="card-bch" style="background:#0b101b;border:1px solid #1e293b;border-radius:12px;padding:18px;">
+    <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;">
+        <svg width="26" height="26" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:8px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#8dc351"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">₿</text></svg>
+        <div>
+          <h3 style="margin:0;font-size:16px;color:#f8fafc;">Bitcoin Cash (BCH-USD)</h3>
+          <div style="font-size:11px;color:#94a3b8;">Live Exchange Feed • Spot &amp; Liquidity Telemetry</div>
+        </div>
+      </div>
+      <span id="tag-bch" class="regime-tag tag-indigo mono">LIVE TELEMETRY</span>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:12px;margin:8px 0;">
+      <div id="price-bch" class="big-price mono" style="font-size:26px;font-weight:800;color:#f8fafc;">Syncing BCH...</div>
+      <div id="chg-bch" class="price-change mono text-green" style="font-size:13px;font-weight:700;">Syncing 24H Live...</div>
+    </div>
+    <div id="sub-bch" class="price-subnote" style="font-size:12px;color:#94a3b8;margin-bottom:12px;">Live Spot Tracking • BCH-USD Institutional Pair</div>
+    <div class="stat-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding-top:10px;border-top:1px solid #1e293b;">
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">MARKET CAP</div><div id="mcap-bch" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">24H VOLUME</div><div id="vol-bch" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+    </div>
+  </div>
+
+  <div class="card" id="card-etc" style="background:#0b101b;border:1px solid #1e293b;border-radius:12px;padding:18px;">
+    <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;">
+        <svg width="26" height="26" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:8px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#328332"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">♦</text></svg>
+        <div>
+          <h3 style="margin:0;font-size:16px;color:#f8fafc;">Ethereum Classic (ETC-USD)</h3>
+          <div style="font-size:11px;color:#94a3b8;">Live Exchange Feed • Spot &amp; Liquidity Telemetry</div>
+        </div>
+      </div>
+      <span id="tag-etc" class="regime-tag tag-indigo mono">LIVE TELEMETRY</span>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:12px;margin:8px 0;">
+      <div id="price-etc" class="big-price mono" style="font-size:26px;font-weight:800;color:#f8fafc;">Syncing ETC...</div>
+      <div id="chg-etc" class="price-change mono text-green" style="font-size:13px;font-weight:700;">Syncing 24H Live...</div>
+    </div>
+    <div id="sub-etc" class="price-subnote" style="font-size:12px;color:#94a3b8;margin-bottom:12px;">Live Spot Tracking • ETC-USD Institutional Pair</div>
+    <div class="stat-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding-top:10px;border-top:1px solid #1e293b;">
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">MARKET CAP</div><div id="mcap-etc" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">24H VOLUME</div><div id="vol-etc" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+    </div>
+  </div>
+
+  <div class="card" id="card-dash" style="background:#0b101b;border:1px solid #1e293b;border-radius:12px;padding:18px;">
+    <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;">
+        <svg width="26" height="26" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:8px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#008ce7"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">Đ</text></svg>
+        <div>
+          <h3 style="margin:0;font-size:16px;color:#f8fafc;">Dash (DASH-USD)</h3>
+          <div style="font-size:11px;color:#94a3b8;">Live Exchange Feed • Spot &amp; Liquidity Telemetry</div>
+        </div>
+      </div>
+      <span id="tag-dash" class="regime-tag tag-indigo mono">LIVE TELEMETRY</span>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:12px;margin:8px 0;">
+      <div id="price-dash" class="big-price mono" style="font-size:26px;font-weight:800;color:#f8fafc;">Syncing DASH...</div>
+      <div id="chg-dash" class="price-change mono text-green" style="font-size:13px;font-weight:700;">Syncing 24H Live...</div>
+    </div>
+    <div id="sub-dash" class="price-subnote" style="font-size:12px;color:#94a3b8;margin-bottom:12px;">Live Spot Tracking • DASH-USD Institutional Pair</div>
+    <div class="stat-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding-top:10px;border-top:1px solid #1e293b;">
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">MARKET CAP</div><div id="mcap-dash" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">24H VOLUME</div><div id="vol-dash" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+    </div>
+  </div>
+
+  <div class="card" id="card-link" style="background:#0b101b;border:1px solid #1e293b;border-radius:12px;padding:18px;">
+    <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;">
+        <svg width="26" height="26" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:8px;flex-shrink:0;"><circle cx="12" cy="12" r="11" fill="#2a5ada"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff" font-family="sans-serif">⬡</text></svg>
+        <div>
+          <h3 style="margin:0;font-size:16px;color:#f8fafc;">Chainlink (LINK-USD)</h3>
+          <div style="font-size:11px;color:#94a3b8;">Live Exchange Feed • Spot &amp; Liquidity Telemetry</div>
+        </div>
+      </div>
+      <span id="tag-link" class="regime-tag tag-indigo mono">LIVE TELEMETRY</span>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:12px;margin:8px 0;">
+      <div id="price-link" class="big-price mono" style="font-size:26px;font-weight:800;color:#f8fafc;">Syncing LINK...</div>
+      <div id="chg-link" class="price-change mono text-green" style="font-size:13px;font-weight:700;">Syncing 24H Live...</div>
+    </div>
+    <div id="sub-link" class="price-subnote" style="font-size:12px;color:#94a3b8;margin-bottom:12px;">Live Spot Tracking • LINK-USD Institutional Pair</div>
+    <div class="stat-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding-top:10px;border-top:1px solid #1e293b;">
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">MARKET CAP</div><div id="mcap-link" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+      <div class="stat-box"><div class="stat-k" style="font-size:10px;color:#64748b;">24H VOLUME</div><div id="vol-link" class="stat-v mono" style="font-size:13px;font-weight:700;color:#e2e8f0;">Live Feed</div></div>
+    </div>
+  </div>
+</div>
 <section id="sec1b-perps" class="panel" style="margin-top:22px;">
   <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
     <div>

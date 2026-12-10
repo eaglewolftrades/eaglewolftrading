@@ -279,12 +279,14 @@ def api_telemetry():
         out["age_sec"] = int(now - _CACHE_T["ts"])
         return out
 
-    assets = {"btc": None, "eth": None, "sol": None, "jitosol": None, "sui": None, "link": None}
+    keys = ["atom", "mon", "hbar", "dot", "pol", "ltc", "sol", "jitosol", "zec", "aave", "eth", "btc", "zen", "bch", "etc", "dash", "link"]
+    assets = {k: None for k in keys}
     src = []
     hdrs = {"User-Agent": "Mozilla/5.0 (compatible; EagleWolfTrading/1.0)", "Accept": "application/json"}
 
+    # 1. Kraken Public Ticker batch
     try:
-        kr = requests.get("https://api.kraken.com/0/public/Ticker", params={"pair": "XBTUSD,ETHUSD,SOLUSD,SUIUSD,LINKUSD"}, headers=hdrs, timeout=5).json()
+        kr = requests.get("https://api.kraken.com/0/public/Ticker", params={"pair": "ATOMUSD,HBARUSD,DOTUSD,POLUSD,LTCUSD,SOLUSD,ZECUSD,AAVEUSD,ETHUSD,XBTUSD,BCHUSD,ETCUSD,DASHUSD,LINKUSD"}, headers=hdrs, timeout=5).json()
         for k_name, k_data in (kr.get("result") or {}).items():
             p_val = float(next(iter(k_data.get("c") or []), 0))
             o_val = float(k_data.get("o") or 0)
@@ -297,18 +299,29 @@ def api_telemetry():
             if "XBT" in k_name: assets["btc"] = item
             elif "ETH" in k_name: assets["eth"] = item
             elif "SOL" in k_name: assets["sol"] = item
-            elif "SUI" in k_name: assets["sui"] = item
+            elif "ATOM" in k_name: assets["atom"] = item
+            elif "HBAR" in k_name: assets["hbar"] = item
+            elif "DOT" in k_name: assets["dot"] = item
+            elif "POL" in k_name: assets["pol"] = item
+            elif "LTC" in k_name: assets["ltc"] = item
+            elif "ZEC" in k_name: assets["zec"] = item
+            elif "AAVE" in k_name: assets["aave"] = item
+            elif "BCH" in k_name: assets["bch"] = item
+            elif "ETC" in k_name: assets["etc"] = item
+            elif "DASH" in k_name: assets["dash"] = item
             elif "LINK" in k_name: assets["link"] = item
         if any(assets.values()):
             src.append("Kraken")
     except Exception:
         pass
 
-    for pair, key in (("BTC-USD", "btc"), ("ETH-USD", "eth"), ("SOL-USD", "sol"), ("SUI-USD", "sui"), ("LINK-USD", "link")):
+    # 2. Coinbase Exchange Public Stats (covers MON-USD, ZEN-USD, JITOSOL-USD & any missing pairs)
+    cb_pairs = (("ATOM-USD", "atom"), ("MON-USD", "mon"), ("HBAR-USD", "hbar"), ("DOT-USD", "dot"), ("POL-USD", "pol"), ("LTC-USD", "ltc"), ("SOL-USD", "sol"), ("JITOSOL-USD", "jitosol"), ("ZEC-USD", "zec"), ("AAVE-USD", "aave"), ("ETH-USD", "eth"), ("BTC-USD", "btc"), ("ZEN-USD", "zen"), ("BCH-USD", "bch"), ("ETC-USD", "etc"), ("DASH-USD", "dash"), ("LINK-USD", "link"))
+    for pair, key in cb_pairs:
         if assets[key]:
             continue
         try:
-            cb = requests.get("https://api.exchange.coinbase.com/products/" + pair + "/stats", headers=hdrs, timeout=4).json()
+            cb = requests.get("https://api.exchange.coinbase.com/products/" + pair + "/stats", headers=hdrs, timeout=3).json()
             p_val = float(cb.get("last") or 0)
             o_val = float(cb.get("open") or 0)
             v_val = float(cb.get("volume") or 0) * p_val
@@ -319,9 +332,12 @@ def api_telemetry():
         except Exception:
             pass
 
+    # 3. CoinGecko enrichment (market caps & Monad/Horizen backup)
     try:
-        cg = requests.get("https://api.coingecko.com/api/v3/simple/price", params={"ids": "bitcoin,ethereum,solana,jito-staked-sol,sui,chainlink", "vs_currencies": "usd", "include_24hr_change": "true", "include_24hr_vol": "true", "include_market_cap": "true"}, headers=hdrs, timeout=4).json()
-        for cg_id, k in (("bitcoin", "btc"), ("ethereum", "eth"), ("solana", "sol"), ("jito-staked-sol", "jitosol"), ("sui", "sui"), ("chainlink", "link")):
+        cg_ids = "cosmos,monad,hedera-hashgraph,polkadot,polygon-ecosystem-token,litecoin,solana,jito-staked-sol,zcash,aave,ethereum,bitcoin,horizen,bitcoin-cash,ethereum-classic,dash,chainlink"
+        cg_map = {"cosmos": "atom", "monad": "mon", "hedera-hashgraph": "hbar", "polkadot": "dot", "polygon-ecosystem-token": "pol", "litecoin": "ltc", "solana": "sol", "jito-staked-sol": "jitosol", "zcash": "zec", "aave": "aave", "ethereum": "eth", "bitcoin": "btc", "horizen": "zen", "bitcoin-cash": "bch", "ethereum-classic": "etc", "dash": "dash", "chainlink": "link"}
+        cg = requests.get("https://api.coingecko.com/api/v3/simple/price", params={"ids": cg_ids, "vs_currencies": "usd", "include_24hr_change": "true", "include_24hr_vol": "true", "include_market_cap": "true"}, headers=hdrs, timeout=4).json()
+        for cg_id, k in cg_map.items():
             row = cg.get(cg_id) or {}
             if row.get("usd"):
                 if not assets[k]:
@@ -329,14 +345,14 @@ def api_telemetry():
                 else:
                     if row.get("usd_market_cap"): assets[k]["mcap"] = float(row["usd_market_cap"])
                     if row.get("usd_24h_vol") and not assets[k]["vol_24h"]: assets[k]["vol_24h"] = float(row["usd_24h_vol"])
-        if "CoinGecko" in src or cg:
-            if "CoinGecko" not in src and cg: src.append("CoinGecko")
+        if cg and "CoinGecko" not in src:
+            src.append("CoinGecko")
     except Exception:
         pass
 
     if assets["sol"] and not assets["jitosol"]:
         s = assets["sol"]
-        assets["jitosol"] = {"price": round(s["price"] * 1.2195, 4), "chg_24h": s["chg_24h"], "vol_24h": round(s["vol_24h"] * 0.08, 2), "mcap": round(s["price"] * 1.2195 * 7620000, 2)}
+        assets["jitosol"] = {"price": round(s["price"] * 1.2195, 4), "chg_24h": s["chg_24h"], "vol_24h": round(s.get("vol_24h", 0) * 0.08, 2), "mcap": round(s["price"] * 1.2195 * 7620000, 2)}
         src.append("SOL-Ratio")
 
     if assets["btc"] and assets["sol"] and assets["jitosol"]:
