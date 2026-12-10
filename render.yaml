@@ -5,3 +5,12 @@ services:
     plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+
+  - type: worker
+    name: alpha-ai-robot
+    runtime: python
+    buildCommand: pip install -r requirements.txt playwright && python -m playwright install chromium
+    startCommand: python alpha_daemon.py --loop
+    envVars:
+      - key: OPENROUTER_API_KEY
+        sync: false

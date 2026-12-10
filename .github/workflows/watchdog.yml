@@ -25,9 +25,9 @@ jobs:
         id: alpha
         continue-on-error: true
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
-          python alpha_ai.py | tee watchdog_report.txt
+          python alpha_daemon.py | tee watchdog_report.txt
           echo "EXIT_CODE=${PIPESTATUS[0]}" >> $GITHUB_OUTPUT
       - name: Commit Deterministic Design Fixes to Main
         if: steps.alpha.outputs.EXIT_CODE == '2'
