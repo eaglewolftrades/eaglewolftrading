@@ -121,3 +121,70 @@
   window.addEventListener("online", function () { setPill("ew-live-status-pill", "ew-live-dot", "ew-live-label", false, "RECONNECTING..."); setPill("sec2-live-pill", "sec2-live-dot", "sec2-live-label", false, "RECONNECTING..."); refreshTelemetry(); refreshCatalysts(); });
   updateClock(); setInterval(updateClock, 1000); refreshFomc(); refreshTelemetry(); refreshCatalysts(); setInterval(refreshTelemetry, 12000); setInterval(refreshCatalysts, 45000);
 })();
+
+
+async function updateEagleWolfTelemetry() {
+    try {
+        const res = await fetch('/api/telemetry', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        
+        // Update #ew-inst-ticker
+        const tickerEl = document.getElementById('ew-inst-ticker');
+        if (tickerEl && data.prices) {
+            let html = '';
+            const assets = [
+                { key: 'btc', name: 'BTC/USD' },
+                { key: 'eth', name: 'ETH/USD' },
+                { key: 'sol', name: 'SOL/USD' },
+                { key: 'jitosol', name: 'JitoSOL/USD' },
+                { key: 'sui', name: 'SUI/USD' },
+                { key: 'link', name: 'LINK/USD' }
+            ];
+            assets.forEach(asset => {
+                const info = data.prices[asset.key] || { price: '---', change24h: 0 };
+                const color = (info.change24h >= 0) ? '#22c55e' : '#ef4444';
+                const sign = (info.change24h >= 0) ? '+' : '';
+                html += `<span style="display:inline-flex; gap:0.5rem; align-items:center;">
+                    <strong style="color:#f8fafc;">${asset.name}</strong> 
+                    <span style="font-variant-numeric: tabular-nums;">$${Number(info.price).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span> 
+                    <span style="color:${color}; font-size:0.75rem;">${sign}${Number(info.change24h).toFixed(2)}%</span>
+                </span><span style="color:#334155; margin:0 0.5rem;">|</span>`;
+            });
+            tickerEl.innerHTML = html;
+        }
+    } catch (e) {
+        console.error("Telemetry update error:", e);
+    }
+}
+
+async function updateEagleWolfCatalysts() {
+    try {
+        const res = await fetch('/api/catalysts', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        
+        const titleEl = document.getElementById('sec2-row1-title');
+        const timeEl = document.getElementById('sec2-row1-time');
+        const descEl = document.getElementById('sec2-row1-desc');
+        
+        if (data.news && data.news.length > 0) {
+            const item = data.news[0];
+            if (titleEl) titleEl.textContent = item.title || item.headline || 'Institutional Market Update';
+            if (timeEl) timeEl.textContent = item.time || new Date().toLocaleTimeString();
+            if (descEl) descEl.textContent = item.description || item.summary || 'Live RSS telemetry active';
+        }
+    } catch (e) {
+        console.error("Catalysts update error:", e);
+    }
+}
+
+setInterval(() => {
+    updateEagleWolfTelemetry();
+    updateEagleWolfCatalysts();
+}, 15000);
+
+window.addEventListener('DOMContentLoaded', () => {
+    updateEagleWolfTelemetry();
+    updateEagleWolfCatalysts();
+});
